@@ -41,8 +41,9 @@
 #include "menu/ingame_text.h"
 #include "pc/accessibility/speech.h"
 
-// last dialog spoken for blindness accessibility; reset when the dialog closes
+// last dialog page spoken for blindness accessibility; reset when the dialog closes
 static s32 sA11ySpokenDialogID = DIALOG_NONE;
+static s16 sA11ySpokenPagePos = -1;
 #include "pc/dialog_table.h"
 
 u16 gDialogColorFadeTimer;
@@ -1148,6 +1149,7 @@ void reset_dialog_render_state(void) {
     gDialogBoxState = DIALOG_STATE_OPENING;
     gDialogID = DIALOG_NONE;
     sA11ySpokenDialogID = DIALOG_NONE;
+    sA11ySpokenPagePos = -1;
     gDialogTextPos = 0;
     gLastDialogResponse = 0;
     gLastDialogPageStrPos = 0;
@@ -1903,14 +1905,6 @@ void render_dialog_entries(void) {
         return;
     }
 
-    if (gDialogID != sA11ySpokenDialogID && dialog->str != NULL) {
-        sA11ySpokenDialogID = gDialogID;
-        char* a11yText = convert_string_sm64_to_ascii(NULL, dialog->str);
-        if (a11yText) {
-            speech_say(a11yText, false);
-            free(a11yText);
-        }
-    }
 
 #ifdef VERSION_EU
     gDialogX = 0;
@@ -1988,6 +1982,7 @@ void render_dialog_entries(void) {
                 gDialogBoxState = DIALOG_STATE_OPENING;
                 gDialogID = DIALOG_NONE;
                 sA11ySpokenDialogID = DIALOG_NONE;
+                sA11ySpokenPagePos = -1;
                 gDialogTextPos = 0;
                 gLastDialogResponse = 0;
                 gLastDialogPageStrPos = 0;
@@ -2037,6 +2032,27 @@ void render_dialog_entries(void) {
 #endif
     if (gLastDialogPageStrPos != -1 && gDialogBoxState == DIALOG_STATE_VERTICAL) {
         render_dialog_string_color(dialog->linesPerBox);
+    }
+
+    // speak only the currently displayed page; the next page speaks when the
+    // player scrolls to it
+    if (gDialogBoxState == DIALOG_STATE_VERTICAL && dialog->str != NULL
+        && (gDialogID != sA11ySpokenDialogID || gDialogTextPos != sA11ySpokenPagePos)) {
+        sA11ySpokenDialogID = gDialogID;
+        sA11ySpokenPagePos = gDialogTextPos;
+
+        u8 page64[512];
+        s32 pageLen = 0;
+        for (s32 i = gDialogTextPos; dialog->str[i] != 0xFF && pageLen < (s32)sizeof(page64) - 1; i++) {
+            if (gLastDialogPageStrPos != -1 && i >= gLastDialogPageStrPos) { break; }
+            page64[pageLen++] = dialog->str[i];
+        }
+        page64[pageLen] = 0xFF;
+
+        // 4 = SM64_TO_ASCII_MAX_CHAR_SIZE in level_info.c
+        char pageAscii[sizeof(page64) * 4 + 1];
+        convert_string_sm64_to_ascii(pageAscii, page64);
+        speech_say(pageAscii, false);
     }
 }
 
