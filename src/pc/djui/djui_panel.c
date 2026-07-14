@@ -92,6 +92,8 @@ struct DjuiPanel* djui_panel_add(struct DjuiBase* caller, struct DjuiThreePanel*
         play_sound(SOUND_MENU_CLICK_FILE_SELECT, gGlobalSoundSource);
     }
 
+    djui_a11y_on_panel_shown(panelBase);
+
     return panel;
 }
 
@@ -132,6 +134,8 @@ void djui_panel_back(void) {
 
     // play a sound
     play_sound(SOUND_MENU_CLICK_FILE_SELECT, gGlobalSoundSource);
+
+    djui_a11y_on_panel_shown(sPanelList->base);
 
     gDjuiPanelJoinMessageVisible = false;
 }

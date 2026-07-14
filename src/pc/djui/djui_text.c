@@ -534,6 +534,11 @@ static void djui_text_destroy(struct DjuiBase* base) {
     free(text);
 }
 
+static void djui_text_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiText* text = (struct DjuiText*)base;
+    if (text->message) { snprintf(buf, bufSize, "%s", text->message); }
+}
+
 struct DjuiText* djui_text_create(struct DjuiBase* parent, const char* message) {
     struct DjuiText* text = calloc(1, sizeof(struct DjuiText));
     struct DjuiBase* base = &text->base;
@@ -546,6 +551,7 @@ struct DjuiText* djui_text_create(struct DjuiBase* parent, const char* message) 
     djui_text_set_text(text, message);
     djui_text_set_alignment(text, DJUI_HALIGN_LEFT, DJUI_VALIGN_TOP);
     djui_text_set_drop_shadow(text, 0, 0, 0, 0);
+    base->a11y_describe = djui_text_a11y_describe;
 
     return text;
 }
