@@ -819,7 +819,7 @@ static s32 act_water_shell_swimming(struct MarioState *m) {
         return set_mario_action(m, ACT_WATER_THROW, 0);
     }
 
-    if (m->actionTimer++ == 240) {
+    if (m->actionTimer++ == (gServerSettings.betterPowerups ? 480 : 240)) {
         if (m->heldObj != NULL && m->playerIndex == 0) {
             m->heldObj->oInteractStatus = INT_STATUS_STOP_RIDING;
             m->heldObj = NULL;

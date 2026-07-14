@@ -102,6 +102,7 @@ struct ServerSettings {
     u8 talkNPCs;
     u8 improvedControls;
     u8 fullAirControl;
+    u8 betterPowerups;
 };
 
 struct NametagsSettings {

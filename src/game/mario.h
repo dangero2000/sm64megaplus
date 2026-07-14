@@ -301,6 +301,12 @@ Initializes the fields of a single `MarioState` structure when the player spawns
 |descriptionEnd| */
 void init_single_mario(struct MarioState* m);
 
+/* |description|
+True when the improved powerups option is on and Mario is wearing the metal
+cap, which then shrugs off most hazards (Plus feature)
+|descriptionEnd| */
+u32 mario_has_improved_metal_cap(struct MarioState *m);
+
 void init_mario(void);
 void init_mario_single_from_save_file(struct MarioState* m, u16 index);
 void init_mario_from_save_file(void);

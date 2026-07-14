@@ -1732,6 +1732,11 @@ void set_submerged_cam_preset_and_spawn_bubbles(struct MarioState *m) {
 /**
  * Both increments and decrements Mario's HP.
  */
+u32 mario_has_improved_metal_cap(struct MarioState *m) {
+    if (!m) { return FALSE; }
+    return gServerSettings.betterPowerups && (m->flags & MARIO_METAL_CAP);
+}
+
 void update_mario_health(struct MarioState *m) {
     if (!m) { return; }
     s32 terrainIsSnow;
@@ -1744,7 +1749,8 @@ void update_mario_health(struct MarioState *m) {
                     m->health -= 4;
                 }
             } else {
-                if ((m->action & ACT_FLAG_SWIMMING) && !(m->action & ACT_FLAG_INTANGIBLE)) {
+                if ((m->action & ACT_FLAG_SWIMMING) && !(m->action & ACT_FLAG_INTANGIBLE)
+                 && !mario_has_improved_metal_cap(m)) {
                     terrainIsSnow = (m->area->terrainType & TERRAIN_MASK) == TERRAIN_SNOW;
 
                     // When Mario is near the water surface, recover health (unless in snow),
@@ -1782,7 +1788,8 @@ void update_mario_health(struct MarioState *m) {
 
         if (m->playerIndex == 0) {
             // Play a noise to alert the player when Mario is close to drowning.
-            if (((m->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) && (m->health < 0x300)) {
+            if (((m->action & ACT_GROUP_MASK) == ACT_GROUP_SUBMERGED) && (m->health < 0x300)
+             && !mario_has_improved_metal_cap(m)) {
                 play_sound(SOUND_MOVING_ALMOST_DROWNING, gGlobalSoundSource);
                 if (!gRumblePakTimer) {
                     gRumblePakTimer = 36;

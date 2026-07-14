@@ -858,6 +858,7 @@ u32 take_damage_and_knock_back(struct MarioState *m, struct Object *o) {
     u32 damage;
 
     if (!gInteractionInvulnerable && !(m->flags & MARIO_VANISH_CAP)
+        && !mario_has_improved_metal_cap(m)
         && !(o->oInteractionSubtype & INT_SUBTYPE_DELAY_INVINCIBILITY)) {
         o->oInteractStatus = INT_STATUS_INTERACTED | INT_STATUS_ATTACKED_MARIO;
         m->interactObj = o;
@@ -1644,7 +1645,7 @@ u32 interact_whirlpool(struct MarioState *m, UNUSED u32 interactType, struct Obj
     if (!m || !o) { return FALSE; }
     struct Object *marioObj = m->marioObj;
 
-    if (m->action != ACT_CAUGHT_IN_WHIRLPOOL) {
+    if (!mario_has_improved_metal_cap(m) && m->action != ACT_CAUGHT_IN_WHIRLPOOL) {
         mario_stop_riding_and_holding(m);
         o->oInteractStatus = INT_STATUS_INTERACTED;
         m->interactObj = o;
@@ -1667,7 +1668,7 @@ u32 interact_strong_wind(struct MarioState *m, UNUSED u32 interactType, struct O
     if (!m || !o) { return FALSE; }
     UNUSED struct Object *marioObj = m->marioObj;
 
-    if (m->action != ACT_GETTING_BLOWN) {
+    if (!mario_has_improved_metal_cap(m) && m->action != ACT_GETTING_BLOWN) {
         mario_stop_riding_and_holding(m);
         o->oInteractStatus = INT_STATUS_INTERACTED;
         m->interactObj = o;
@@ -1749,7 +1750,7 @@ u32 interact_clam_or_bubba(struct MarioState *m, UNUSED u32 interactType, struct
         o->oInteractStatus = INT_STATUS_INTERACTED;
         m->interactObj = o;
         return set_mario_action(m, ACT_EATEN_BY_BUBBA, 0);
-    } else if (take_damage_and_knock_back(m, o)) {
+    } else if (!mario_has_improved_metal_cap(m) && take_damage_and_knock_back(m, o)) {
         return TRUE;
     }
 
@@ -1843,6 +1844,7 @@ UNUSED static u32 interact_stub(UNUSED struct MarioState *m, UNUSED u32 interact
 
 u32 interact_mr_blizzard(struct MarioState *m, UNUSED u32 interactType, struct Object *o) {
     if (!m || !o) { return FALSE; }
+    if (mario_has_improved_metal_cap(m)) { return FALSE; }
     if (take_damage_and_knock_back(m, o)) {
         return TRUE;
     }
@@ -2041,7 +2043,8 @@ u32 check_object_grab_mario(struct MarioState *m, UNUSED u32 interactType, struc
     if (!m || !o) { return FALSE; }
     if (m != &gMarioStates[0]) { return false; }
 
-    if ((!(m->action & (ACT_FLAG_AIR | ACT_FLAG_INVULNERABLE | ACT_FLAG_ATTACKING)) || !gInteractionInvulnerable)
+    if (!mario_has_improved_metal_cap(m)
+        && (!(m->action & (ACT_FLAG_AIR | ACT_FLAG_INVULNERABLE | ACT_FLAG_ATTACKING)) || !gInteractionInvulnerable)
         && (o->oInteractionSubtype & INT_SUBTYPE_GRABS_MARIO)) {
         if (object_facing_mario(m, o, 0x2AAA)) {
             mario_stop_riding_and_holding(m);
@@ -2484,6 +2487,7 @@ void check_death_barrier(struct MarioState *m) {
 void check_lava_boost(struct MarioState *m) {
     if (!m) { return; }
     if (m->action == ACT_BUBBLED) { return; }
+    if (mario_has_improved_metal_cap(m)) { return; }
     if (!(m->action & ACT_FLAG_RIDING_SHELL) && m->pos[1] < m->floorHeight + 10.0f) {
         bool allowHazard = true;
         smlua_call_event_hooks(HOOK_ALLOW_HAZARD_SURFACE, m, HAZARD_TYPE_LAVA_FLOOR, &allowHazard);

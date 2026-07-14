@@ -168,13 +168,21 @@ u32 mario_update_quicksand(struct MarioState *m, f32 sinkingSpeed) {
             case SURFACE_DEEP_QUICKSAND:
             case SURFACE_DEEP_MOVING_QUICKSAND:
                 if ((m->quicksandDepth += sinkingSpeed) >= m->marioObj->hitboxHeight) {
-                    update_mario_sound_and_camera(m);
-                    return drop_and_set_mario_action(m, ACT_QUICKSAND_DEATH, 0);
+                    if (mario_has_improved_metal_cap(m)) {
+                        m->quicksandDepth = m->marioObj->hitboxHeight;
+                    } else {
+                        update_mario_sound_and_camera(m);
+                        return drop_and_set_mario_action(m, ACT_QUICKSAND_DEATH, 0);
+                    }
                 }
                 break;
 
             case SURFACE_INSTANT_QUICKSAND:
             case SURFACE_INSTANT_MOVING_QUICKSAND:
+                if (mario_has_improved_metal_cap(m)) {
+                    m->quicksandDepth = 0.0f;
+                    break;
+                }
                 update_mario_sound_and_camera(m);
                 return drop_and_set_mario_action(m, ACT_QUICKSAND_DEATH, 0);
                 break;
@@ -229,7 +237,7 @@ u32 mario_update_windy_ground(struct MarioState *m) {
     if (!floor) { return 0; }
 
     extern bool gDjuiInMainMenu;
-    if (floor->type == SURFACE_HORIZONTAL_WIND && !gDjuiInMainMenu) {
+    if (floor->type == SURFACE_HORIZONTAL_WIND && !gDjuiInMainMenu && !mario_has_improved_metal_cap(m)) {
         bool allowHazard = true;
         smlua_call_event_hooks(HOOK_ALLOW_HAZARD_SURFACE, m, HAZARD_TYPE_HORIZONTAL_WIND, &allowHazard);
         if (!allowHazard) {
@@ -721,7 +729,11 @@ void apply_gravity(struct MarioState *m) {
         m->vel[1] /= 4.0f;
     } else if (m->action & ACT_FLAG_METAL_WATER) {
         m->vel[1] -= 1.6f;
-        if (m->vel[1] < -16.0f) {
+        if (gServerSettings.betterPowerups) {
+            if (m->vel[1] < -24.0f) {
+                m->vel[1] = -24.0f;
+            }
+        } else if (m->vel[1] < -16.0f) {
             m->vel[1] = -16.0f;
         }
     } else if ((m->flags & MARIO_WING_CAP) && m->vel[1] < 0.0f && (m->input & INPUT_A_DOWN)) {

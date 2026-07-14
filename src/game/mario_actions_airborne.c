@@ -72,6 +72,7 @@ Useful for handling collisions with lava walls, giving Mario a strong upward/for
 |descriptionEnd| */
 s32 lava_boost_on_wall(struct MarioState *m) {
     if (!m) { return 0; }
+    if (mario_has_improved_metal_cap(m)) { return FALSE; }
     bool allowHazard = true;
     smlua_call_event_hooks(HOOK_ALLOW_HAZARD_SURFACE, m, HAZARD_TYPE_LAVA_WALL, &allowHazard);
     if ((!allowHazard) || gDjuiInMainMenu) { return FALSE; }
@@ -127,7 +128,7 @@ s32 check_fall_damage(struct MarioState *m, u32 hardFallAction) {
                 play_character_sound(m, CHAR_SOUND_ATTACKED);
                 return drop_and_set_mario_action(m, hardFallAction, 4);
             } else if (fallHeight > damageHeight && !mario_floor_is_slippery(m)) {
-                if (!gServerSettings.disableFallDamage) {
+                if (!gServerSettings.disableFallDamage && !mario_has_improved_metal_cap(m)) {
                     m->hurtCounter += (m->flags & MARIO_CAP_ON_HEAD) ? 8 : 12;
                 }
                 m->squishTimer = 30;
@@ -219,7 +220,7 @@ s32 check_horizontal_wind(struct MarioState *m) {
 
     floor = m->floor;
 
-    if (floor && floor->type == SURFACE_HORIZONTAL_WIND) {
+    if (floor && floor->type == SURFACE_HORIZONTAL_WIND && !mario_has_improved_metal_cap(m)) {
         bool allowHazard = true;
         smlua_call_event_hooks(HOOK_ALLOW_HAZARD_SURFACE, m, HAZARD_TYPE_HORIZONTAL_WIND, &allowHazard);
         if (!allowHazard) {
