@@ -53,6 +53,8 @@ DISCORD_SDK ?= 1
 COOPNET ?= 1
 # Enable Updater (used for automatic updates)
 UPDATER ?= 1
+# Enable blindness accessibility speech via Prism (Windows only for now)
+ACCESSIBILITY ?= 1
 # Enable docker build workarounds
 DOCKERBUILD ?= 0
 # Sets your optimization level for building.
@@ -109,6 +111,9 @@ endif
 
 ifeq ($(HOST_OS),Windows)
   WINDOWS_BUILD := 1
+else
+  # Prism speech is only wired up for Windows so far
+  ACCESSIBILITY := 0
 endif
 
 ifeq ($(HOST_OS),Darwin)
@@ -470,7 +475,7 @@ SRC_DIRS := src src/engine src/game src/audio src/menu src/buffers actors levels
 BIN_DIRS := bin bin/$(VERSION)
 
 # PC files
-SRC_DIRS += src/pc src/pc/gfx src/pc/audio src/pc/controller src/pc/fs src/pc/fs/packtypes src/pc/mods src/pc/dev src/pc/network src/pc/network/packets src/pc/network/socket src/pc/network/coopnet src/pc/utils src/pc/utils/miniz src/pc/djui src/pc/lua src/pc/lua/utils src/pc/os
+SRC_DIRS += src/pc src/pc/gfx src/pc/audio src/pc/controller src/pc/fs src/pc/fs/packtypes src/pc/mods src/pc/dev src/pc/network src/pc/network/packets src/pc/network/socket src/pc/network/coopnet src/pc/utils src/pc/utils/miniz src/pc/djui src/pc/lua src/pc/lua/utils src/pc/os src/pc/accessibility
 
 ifeq ($(DISCORD_SDK),1)
   SRC_DIRS += src/pc/discord
@@ -709,6 +714,9 @@ ifeq ($(TARGET_N64),1)
   INCLUDE_DIRS += include/libc
 else
   INCLUDE_DIRS += sound lib/lua/include lib/coopnet/include $(EXTRA_INCLUDES)
+  ifeq ($(ACCESSIBILITY),1)
+    INCLUDE_DIRS += lib/prism/include
+  endif
 endif
 
 # Configure backend flags
@@ -917,6 +925,18 @@ ifeq ($(COOPNET),1)
   else
     LDFLAGS += -Llib/coopnet/linux -l:libcoopnet.a -l:libjuice.a
   endif
+endif
+
+# Prism speech (blindness accessibility)
+PRISM_LIBS :=
+ifeq ($(ACCESSIBILITY),1)
+  ifeq ($(wildcard lib/prism-bin/libprism.dll.a),)
+    $(error lib/prism-bin is missing. Run tools/build_prism.sh first, or build with ACCESSIBILITY=0)
+  endif
+  CFLAGS += -DACCESSIBILITY
+  CC_CHECK_CFLAGS += -DACCESSIBILITY
+  LDFLAGS += -Llib/prism-bin -l:libprism.dll.a
+  PRISM_LIBS := lib/prism-bin/prism.dll
 endif
 
 # Network/Discord (ugh, needs cleanup)
@@ -1155,6 +1175,12 @@ $(BUILD_DIR)/$(RPC_LIBS):
 
 $(BUILD_DIR)/$(DISCORD_SDK_LIBS):
 	@$(CP) -f $(DISCORD_SDK_LIBS) $(BUILD_DIR)
+
+ifneq ($(PRISM_LIBS),)
+$(BUILD_DIR)/$(PRISM_LIBS):
+	@$(CP) -f $(PRISM_LIBS) $(BUILD_DIR)
+endif
+PRISM_DEP := $(if $(PRISM_LIBS),$(BUILD_DIR)/$(PRISM_LIBS),)
 
 $(BUILD_DIR)/$(COOPNET_LIBS):
 	@$(CP) -f $(COOPNET_LIBS) $(BUILD_DIR)
@@ -1510,7 +1536,7 @@ ifeq ($(TARGET_N64),1)
   $(BUILD_DIR)/$(TARGET).objdump: $(ELF)
 	$(OBJDUMP) -D $< > $@
 else
-  $(EXE): $(O_FILES) $(MIO0_FILES:.mio0=.o) $(ULTRA_O_FILES) $(GODDARD_O_FILES) $(BUILD_DIR)/$(RPC_LIBS) $(BUILD_DIR)/$(DISCORD_SDK_LIBS) $(BUILD_DIR)/$(COOPNET_LIBS) $(BUILD_DIR)/$(UPDATER_EXEC) $(BUILD_DIR)/$(LANG_DIR) $(BUILD_DIR)/$(MOD_DIR) $(BUILD_DIR)/$(PALETTES_DIR)
+  $(EXE): $(O_FILES) $(MIO0_FILES:.mio0=.o) $(ULTRA_O_FILES) $(GODDARD_O_FILES) $(BUILD_DIR)/$(RPC_LIBS) $(BUILD_DIR)/$(DISCORD_SDK_LIBS) $(BUILD_DIR)/$(COOPNET_LIBS) $(PRISM_DEP) $(BUILD_DIR)/$(UPDATER_EXEC) $(BUILD_DIR)/$(LANG_DIR) $(BUILD_DIR)/$(MOD_DIR) $(BUILD_DIR)/$(PALETTES_DIR)
 	@$(PRINT) "$(GREEN)Linking executable: $(BLUE)$@ $(NO_COL)\n"
 	$(V)$(LD) $(PROF_FLAGS) -L $(BUILD_DIR) -o $@ $(O_FILES) $(ULTRA_O_FILES) $(GODDARD_O_FILES) $(LDFLAGS)
 endif

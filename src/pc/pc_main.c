@@ -22,6 +22,7 @@
 #include "loading.h"
 #include "cliopts.h"
 #include "configfile.h"
+#include "pc/accessibility/speech.h"
 #include "thread.h"
 #include "controller/controller_api.h"
 #include "controller/controller_keyboard.h"
@@ -450,6 +451,7 @@ void audio_shutdown(void) {
 
 void game_deinit(void) {
     if (gGameInited) { configfile_save(configfile_name()); }
+    speech_shutdown();
     controller_shutdown();
     audio_shutdown();
     network_shutdown(true, true, false, false);
@@ -527,6 +529,9 @@ int main(int argc, char *argv[]) {
 #endif
 
     configfile_load();
+
+    speech_init();
+    if (gCLIOpts.speechLog) { speech_say("Speech system ready", false); }
 
     legacy_folder_handler();
 

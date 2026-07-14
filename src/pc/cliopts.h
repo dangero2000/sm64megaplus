@@ -29,6 +29,7 @@ struct CLIOptions {
     char playerName[MAX_CONFIG_STRING];
     unsigned int playerCount;
     bool hideLoadingScreen;
+    bool speechLog;
     bool skipUpdateCheck;
     bool noDiscord;
     bool coopnet;

@@ -77,6 +77,8 @@ bool parse_cli_opts(int argc, char* argv[]) {
             arg_string("--configfile", argv[++i], gCLIOpts.configFile, SYS_MAX_PATH);
         } else if (!strcmp(argv[i], "--hide-loading-screen")) {
             gCLIOpts.hideLoadingScreen = true;
+        } else if (!strcmp(argv[i], "--speech-log")) {
+            gCLIOpts.speechLog = true;
         } else if (!strcmp(argv[i], "--fullscreen")) {
             gCLIOpts.fullscreen = 1;
         } else if (!strcmp(argv[i], "--windowed")) {
