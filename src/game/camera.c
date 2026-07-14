@@ -3190,19 +3190,21 @@ void update_camera(struct Camera *c) {
     gCamera = c;
     update_camera_hud_status(c);
 
-    if ((gOverrideFreezeCamera || get_first_person_enabled()) && !gDjuiInMainMenu) {
-        return;
-    }
-
-    // accessibility: locked camera modes fully drive the camera, but must not
-    // swallow cutscene triggers (doors, paintings, deaths, the intro) — if one
-    // is pending, start it and let the vanilla update run until it finishes
+    // Cutscenes always take the camera until the player controls Mario again.
+    // Outside cutscenes, the frozen / first person / locked accessibility
+    // cameras fully drive it; a pending cutscene (intro, doors, paintings,
+    // deaths) is started here so those modes can't swallow its trigger.
     if (!gDjuiInMainMenu && c->cutscene == 0) {
         u8 pendingCutscene = get_cutscene_from_mario_status(c);
         if (pendingCutscene != 0) {
             start_cutscene(c, pendingCutscene);
-        } else if (locked_camera_update(c)) {
-            return;
+        } else {
+            if (gOverrideFreezeCamera || get_first_person_enabled()) {
+                return;
+            }
+            if (locked_camera_update(c)) {
+                return;
+            }
         }
     }
 
