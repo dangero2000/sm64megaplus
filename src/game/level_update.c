@@ -1110,6 +1110,15 @@ void initiate_delayed_warp(void) {
 
                 default:
                     warpNode = area_get_warp_node(sSourceWarpNodeId);
+                    // Plus option: warps that would dump Mario back at the
+                    // castle grounds respawn him in the level instead
+                    if (gServerSettings.removeAnnoyingWarps && warpNode != NULL
+                        && (sDelayedWarpOp & WARP_OP_TRIGGERS_LEVEL_SELECT)
+                        && (warpNode->node.destLevel & 0x7F) == LEVEL_CASTLE_GROUNDS
+                        && gCurrCourseNum != COURSE_VCUTM
+                        && area_get_warp_node(WARP_NODE_DEATH) != NULL) {
+                        warpNode = area_get_warp_node(WARP_NODE_DEATH);
+                    }
                     if (warpNode != NULL) {
                         initiate_warp(warpNode->node.destLevel & 0x7F, warpNode->node.destArea,
                                         warpNode->node.destNode, sDelayedWarpArg);

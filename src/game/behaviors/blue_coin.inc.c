@@ -58,7 +58,7 @@ void bhv_hidden_blue_coin_loop(void) {
             // After 200 frames of waiting and 20 2-frame blinks (for 240 frames total),
             // delete the object.
             if (cur_obj_wait_then_blink(200, 20)) {
-                if (gLevelValues.respawnBlueCoinsSwitch) {
+                if (gLevelValues.respawnBlueCoinsSwitch || gServerSettings.respawnItems) {
                     o->oAction = HIDDEN_BLUE_COIN_ACT_INACTIVE;
                     cur_obj_unhide();
                 } else {
@@ -189,7 +189,7 @@ void bhv_blue_coin_switch_loop(void) {
             // or after the coins unload after the 240-frame timer expires.
             bool noBlueCoin = cur_obj_nearest_object_with_behavior(bhvHiddenBlueCoin) == NULL;
             if (noBlueCoin || o->oTimer > 240) {
-                if (!noBlueCoin && gLevelValues.respawnBlueCoinsSwitch) {
+                if (!noBlueCoin && (gLevelValues.respawnBlueCoinsSwitch || gServerSettings.respawnItems)) {
                     o->oAction = BLUE_COIN_SWITCH_ACT_RESPAWNING;
                     o->oPosY = o->oHomeY - 120.0f;
                     o->oVelY = 20.0f;

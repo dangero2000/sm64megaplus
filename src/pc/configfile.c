@@ -219,6 +219,11 @@ bool         configPlusTalkNPCs                   = false;
 bool         configPlusImprovedControls           = false;
 bool         configPlusFullAirControl             = false;
 bool         configPlusBetterPowerups             = false;
+bool         configPlusRespawnItems               = false;
+bool         configPlusBetterEnemies              = false;
+bool         configPlusBetterBATW                 = false;
+bool         configPlusBringMipsBack              = false;
+bool         configPlusRemoveAnnoyingWarps        = false;
 bool         configNametags                       = true;
 bool         configModDevMode                     = false;
 unsigned int configBouncyLevelBounds              = 0;
@@ -393,6 +398,11 @@ static const struct ConfigOption options[] = {
     {.name = "plus_improved_controls",         .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusImprovedControls},
     {.name = "plus_full_air_control",          .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusFullAirControl},
     {.name = "plus_better_powerups",           .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusBetterPowerups},
+    {.name = "plus_respawn_items",             .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusRespawnItems},
+    {.name = "plus_better_enemies",            .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusBetterEnemies},
+    {.name = "plus_better_batw",               .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusBetterBATW},
+    {.name = "plus_bring_mips_back",           .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusBringMipsBack},
+    {.name = "plus_remove_annoying_warps",     .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusRemoveAnnoyingWarps},
     {.name = "coop_nametags",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configNametags},
     {.name = "coop_mod_dev_mode",              .type = CONFIG_TYPE_BOOL,   .boolValue   = &configModDevMode},
     {.name = "coop_bouncy_bounds",             .type = CONFIG_TYPE_UINT,   .uintValue   = &configBouncyLevelBounds},

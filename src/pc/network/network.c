@@ -97,6 +97,11 @@ struct ServerSettings gServerSettings = {
     .improvedControls = FALSE,
     .fullAirControl = FALSE,
     .betterPowerups = FALSE,
+    .respawnItems = FALSE,
+    .betterEnemies = FALSE,
+    .betterBATW = FALSE,
+    .bringMipsBack = FALSE,
+    .removeAnnoyingWarps = FALSE,
 };
 
 struct NametagsSettings gNametagsSettings = {
@@ -154,6 +159,11 @@ bool network_init(enum NetworkType inNetworkType, bool reconnecting) {
     gServerSettings.improvedControls = configPlusImprovedControls;
     gServerSettings.fullAirControl = configPlusFullAirControl;
     gServerSettings.betterPowerups = configPlusBetterPowerups;
+    gServerSettings.respawnItems = configPlusRespawnItems;
+    gServerSettings.betterEnemies = configPlusBetterEnemies;
+    gServerSettings.betterBATW = configPlusBetterBATW;
+    gServerSettings.bringMipsBack = configPlusBringMipsBack;
+    gServerSettings.removeAnnoyingWarps = configPlusRemoveAnnoyingWarps;
 
     gNametagsSettings.showHealth = false;
     gNametagsSettings.showSelfTag = false;

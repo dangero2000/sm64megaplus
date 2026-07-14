@@ -50,6 +50,14 @@ void bhv_mips_init(void) {
 #ifndef VERSION_JP
         o->oMipsForwardVelocity = 45.0f;
 #endif
+    }
+    // Plus option: MIPS returns for good once every star is collected
+    else if (gServerSettings.bringMipsBack
+             && save_file_get_total_star_count(gCurrSaveFileNum - 1, COURSE_MIN - 1, COURSE_MAX - 1) >= 120) {
+        o->oBehParams2ndByte = 2;
+#ifndef VERSION_JP
+        o->oMipsForwardVelocity = 60.0f;
+#endif
     } else {
         // No MIPS stars are available, hide MIPS.
         o->activeFlags = ACTIVE_FLAG_DEACTIVATED;
@@ -224,7 +232,7 @@ void bhv_mips_act_idle(void) {
     collisionFlags = object_step();
 
     // Spawn a star if he was just picked up for the first time.
-    if (o->oMipsStarStatus == MIPS_STAR_STATUS_SHOULD_SPAWN_STAR) {
+    if (o->oBehParams2ndByte != 2 && o->oMipsStarStatus == MIPS_STAR_STATUS_SHOULD_SPAWN_STAR) {
         bhv_spawn_star_no_level_exit(o, o->oBehParams2ndByte + 3, TRUE);
         o->oMipsStarStatus = MIPS_STAR_STATUS_ALREADY_SPAWNED_STAR;
     }
@@ -278,7 +286,11 @@ void bhv_mips_held(void) {
     // If MIPS hasn't spawned his star yet...
     if (o->oMipsStarStatus == MIPS_STAR_STATUS_HAVENT_SPAWNED_STAR) {
         // Choose dialog based on which MIPS encounter this is.
-        if (o->oBehParams2ndByte == 0)
+        // (mode 2 reuses the second-encounter dialog; Plus's custom DIALOG_174
+        // text was not ported)
+        if (o->oBehParams2ndByte == 2)
+            dialogID = gBehaviorValues.dialogs.Mips2Dialog;
+        else if (o->oBehParams2ndByte == 0)
             dialogID = gBehaviorValues.dialogs.Mips1Dialog;
         else
             dialogID = gBehaviorValues.dialogs.Mips2Dialog;

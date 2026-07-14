@@ -79,6 +79,10 @@ void bhv_koopa_shell_loop(void) {
             o->oFaceAngleYaw += 0x1000;
             cur_obj_move_standard(-20);
             koopa_shell_spawn_sparkles(10.0f);
+            // Plus: idle shells flicker away so their spawner can respawn them
+            if (gServerSettings.respawnItems && sync_object_is_owned_locally(o->oSyncID) && o->oTimer > 300) {
+                obj_flicker_and_disappear(o, 300);
+            }
             break;
         case 1:
             if (o->heldByPlayerIndex < MAX_PLAYERS) {

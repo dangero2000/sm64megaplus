@@ -16,10 +16,14 @@ void clam_act_0(void) {
     struct Object* player = nearest_player_to_object(o);
     s32 distanceToPlayer = dist_between_objects(o, player);
 
+    if (gServerSettings.betterEnemies) { o->oDamageOrCoinValue = 0; }
+
     if (cur_obj_init_anim_check_frame(0, 25)) {
         cur_obj_play_sound_2(SOUND_GENERAL_CLAM_SHELL3);
         spawn_mist_from_global();
         cur_obj_become_tangible();
+
+        if (gServerSettings.betterEnemies) { o->oDamageOrCoinValue = 2; }
 
         o->oClamUnkF4 = 10;
         o->oTimer = 0;
@@ -38,6 +42,8 @@ void clam_act_1(void) {
     s16 val06;
     s16 val04;
     s16 val02;
+
+    if (gServerSettings.betterEnemies) { o->oDamageOrCoinValue = 0; }
 
     struct Object* player = nearest_player_to_object(o);
     if (o->oTimer > 150 && player == gMarioStates[0].marioObj) {

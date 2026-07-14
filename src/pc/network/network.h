@@ -103,6 +103,11 @@ struct ServerSettings {
     u8 improvedControls;
     u8 fullAirControl;
     u8 betterPowerups;
+    u8 respawnItems;
+    u8 betterEnemies;
+    u8 betterBATW;
+    u8 bringMipsBack;
+    u8 removeAnnoyingWarps;
 };
 
 struct NametagsSettings {

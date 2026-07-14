@@ -18,6 +18,11 @@ void djui_panel_gameplay_create(struct DjuiBase* caller) {
         djui_checkbox_create(body, "Improved controls", &configPlusImprovedControls, NULL);
         djui_checkbox_create(body, "Full air control", &configPlusFullAirControl, NULL);
         djui_checkbox_create(body, "Improved powerups", &configPlusBetterPowerups, NULL);
+        djui_checkbox_create(body, "Respawn certain items", &configPlusRespawnItems, NULL);
+        djui_checkbox_create(body, "Improved enemies", &configPlusBetterEnemies, NULL);
+        djui_checkbox_create(body, "Improved Blast Away the Wall", &configPlusBetterBATW, NULL);
+        djui_checkbox_create(body, "MIPS returns at 120 stars", &configPlusBringMipsBack, NULL);
+        djui_checkbox_create(body, "Remove inconvenient warps", &configPlusRemoveAnnoyingWarps, NULL);
 
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
     }

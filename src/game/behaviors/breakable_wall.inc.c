@@ -8,7 +8,8 @@ void bhv_wf_breakable_wall_loop(void) {
 
     if (o->oBreakableWallForce || gMarioStates[0].action == ACT_SHOT_FROM_CANNON) {
         cur_obj_become_tangible();
-        if (o->oBreakableWallForce || obj_check_if_collided_with_object(o, gMarioObject)) {
+        bool localHit = obj_check_if_collided_with_object(o, gMarioObject);
+        if (o->oBreakableWallForce || localHit) {
             if (!o->oBreakableWallForce) {
                 o->oBreakableWallForce = TRUE;
                 network_send_object(o);
@@ -17,9 +18,18 @@ void bhv_wf_breakable_wall_loop(void) {
             }
             if (cur_obj_has_behavior(bhvWfBreakableWallRight))
                 play_puzzle_jingle();
+            if (gServerSettings.betterBATW && localHit && cur_obj_has_behavior(bhvWfBreakableWallLeft))
+                play_character_sound(&gMarioStates[0], CHAR_SOUND_DOH);
             create_sound_spawner(SOUND_GENERAL_WALL_EXPLOSION);
             o->oInteractType = 8;
-            o->oDamageOrCoinValue = 1;
+            if (gServerSettings.betterBATW && localHit && cur_obj_has_behavior(bhvWfBreakableWallRight)) {
+                // launch the wall-breaker upward instead of hurting them
+                set_mario_action(&gMarioStates[0], ACT_SPAWN_SPIN_AIRBORNE, 0);
+                set_camera_mode(gMarioStates[0].area->camera, gMarioStates[0].area->camera->defMode, 1);
+                gMarioStates[0].vel[1] = 32.0f;
+            } else {
+                o->oDamageOrCoinValue = 1;
+            }
             obj_explode_and_spawn_coins(80.0f, 0);
         }
     } else
