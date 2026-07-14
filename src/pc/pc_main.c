@@ -23,6 +23,7 @@
 #include "cliopts.h"
 #include "configfile.h"
 #include "pc/accessibility/speech.h"
+#include "pc/single_player.h"
 #include "thread.h"
 #include "controller/controller_api.h"
 #include "controller/controller_keyboard.h"
@@ -451,6 +452,7 @@ void audio_shutdown(void) {
 }
 
 void game_deinit(void) {
+    single_player_end();
     if (gGameInited) { configfile_save(configfile_name()); }
     speech_shutdown();
     controller_shutdown();

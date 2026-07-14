@@ -8,6 +8,7 @@
 #include "pc/controller/controller_sdl.h"
 #include "pc/pc_main.h"
 #include "pc/update_checker.h"
+#include "pc/single_player.h"
 
 extern ALIGNED8 u8 texture_coopdx_logo[];
 
@@ -25,6 +26,7 @@ static void djui_panel_main_quit(struct DjuiBase* caller) {
 }
 
 void djui_panel_main_create(struct DjuiBase* caller) {
+    single_player_end();
     struct DjuiThreePanel* panel = djui_panel_menu_create(configExCoopTheme ? "\\#ff0800\\SM\\#1be700\\64\\#00b3ff\\EX\n\\#ffef00\\COOP" : "", false);
     {
         struct DjuiBase* body = djui_three_panel_get_body(panel);
