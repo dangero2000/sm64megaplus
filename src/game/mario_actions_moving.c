@@ -541,7 +541,14 @@ void update_walking_speed(struct MarioState *m) {
         m->forwardVel = 48.0f;
     }
 
-    m->faceAngle[1] = m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x800, 0x800);
+    if (gServerSettings.improvedControls) {
+        if (m->forwardVel < -8.0f) {
+            m->forwardVel = -8.0f;
+        }
+        m->faceAngle[1] = m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x1000, 0x1000);
+    } else {
+        m->faceAngle[1] = m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x800, 0x800);
+    }
     apply_slope_accel(m);
 }
 
@@ -938,7 +945,16 @@ s32 act_walking(struct MarioState *m) {
         return begin_braking_action(m);
     }
 
-    if (analog_stick_held_back(m) && m->forwardVel >= 16.0f) {
+    if (gServerSettings.improvedControls) {
+        if (analog_stick_held_back(m)) {
+            if (m->forwardVel >= 12.0f) {
+                return set_mario_action(m, ACT_TURNING_AROUND, 0);
+            } else if (m->forwardVel < 10.0f && m->forwardVel > 0.0f) {
+                m->faceAngle[1] = m->intendedYaw;
+                return set_mario_action(m, ACT_TURNING_AROUND, 0);
+            }
+        }
+    } else if (analog_stick_held_back(m) && m->forwardVel >= 16.0f) {
         return set_mario_action(m, ACT_TURNING_AROUND, 0);
     }
 
@@ -1185,7 +1201,7 @@ s32 act_braking(struct MarioState *m) {
         return check_common_action_exits(m);
     }
 
-    if (apply_slope_decel(m, 2.0f)) {
+    if (apply_slope_decel(m, gServerSettings.improvedControls ? 2.5f : 2.0f)) {
         return set_mario_action(m, ACT_BRAKING_STOP, 0);
     }
 
@@ -1271,6 +1287,10 @@ s32 act_decelerating(struct MarioState *m) {
 
         set_character_anim_with_accel(m, CHAR_ANIM_WALKING, val0C);
         play_step_sound(m, 10, 49);
+    }
+
+    if (gServerSettings.improvedControls) {
+        check_ledge_climb_down(m);
     }
 
     return FALSE;
@@ -1476,8 +1496,9 @@ s32 act_burning_ground(struct MarioState *m) {
     m->forwardVel = approach_f32(m->forwardVel, 32.0f, 4.0f, 1.0f);
 
     if (m->input & INPUT_NONZERO_ANALOG) {
+        s32 turnSpeed = gServerSettings.improvedControls ? 0x800 : 0x600;
         m->faceAngle[1] =
-            m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, 0x600, 0x600);
+            m->intendedYaw - approach_s32((s16)(m->intendedYaw - m->faceAngle[1]), 0, turnSpeed, turnSpeed);
     }
 
     apply_slope_accel(m);

@@ -989,8 +989,8 @@ static u32 set_mario_action_airborne(struct MarioState *m, u32 action, u32 actio
         case ACT_WALL_KICK_AIR:
         case ACT_TOP_OF_POLE_JUMP:
             set_mario_y_vel_based_on_fspeed(m, 62.0f, 0.0f);
-            if (m->forwardVel < 24.0f) {
-                m->forwardVel = 24.0f;
+            if (m->forwardVel < (gServerSettings.improvedControls ? 28.0f : 24.0f)) {
+                m->forwardVel = gServerSettings.improvedControls ? 28.0f : 24.0f;
             }
             m->wallKickTimer = 0;
             break;
@@ -1034,9 +1034,16 @@ static u32 set_mario_action_airborne(struct MarioState *m, u32 action, u32 actio
             break;
 
         case ACT_SLIDE_KICK:
-            m->vel[1] = 12.0f;
-            if (m->forwardVel < 32.0f) {
-                m->forwardVel = 32.0f;
+            if (gServerSettings.improvedControls) {
+                m->vel[1] = 14.0f;
+                if (m->forwardVel < 36.0f) {
+                    m->forwardVel = 36.0f;
+                }
+            } else {
+                m->vel[1] = 12.0f;
+                if (m->forwardVel < 32.0f) {
+                    m->forwardVel = 32.0f;
+                }
             }
             break;
 

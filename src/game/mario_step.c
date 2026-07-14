@@ -10,6 +10,8 @@
 #include "mario_step.h"
 #include "pc/lua/smlua.h"
 #include "game/hardcoded.h"
+#include "game/object_helpers.h"
+#include "pc/network/network.h"
 
 static s16 sMovingSandSpeeds[] = { 12, 8, 4, 0 };
 
@@ -342,6 +344,17 @@ static s32 perform_ground_quarter_step(struct MarioState *m, Vec3f nextPos) {
     if (nextPos[1] > floorHeight + 100.0f) {
         if (nextPos[1] + m->marioObj->hitboxHeight >= ceilHeight) {
             return GROUND_STEP_HIT_WALL_STOP_QSTEPS;
+        }
+
+        // improved controls: don't run off ledges while trying to turn sharply
+        if (gServerSettings.improvedControls
+            && (m->input & INPUT_NONZERO_ANALOG)
+            && !(m->action & ACT_FLAG_BUTT_OR_STOMACH_SLIDE)
+            && !(m->action & ACT_FLAG_SHORT_HITBOX)
+            && (m->pos[1] <= m->floorHeight)
+            && (abs_angle_diff(m->intendedYaw, m->faceAngle[1]) > 0x471C)
+            && (mario_get_floor_class(m) != SURFACE_CLASS_VERY_SLIPPERY)) {
+            return GROUND_STEP_NONE;
         }
 
         vec3f_copy(m->pos, nextPos);

@@ -216,6 +216,8 @@ bool         configPlusImprovedSwimming           = false;
 bool         configPlusImprovedHanging            = false;
 bool         configPlusEnemyBouncing              = false;
 bool         configPlusTalkNPCs                   = false;
+bool         configPlusImprovedControls           = false;
+bool         configPlusFullAirControl             = false;
 bool         configNametags                       = true;
 bool         configModDevMode                     = false;
 unsigned int configBouncyLevelBounds              = 0;
@@ -387,6 +389,8 @@ static const struct ConfigOption options[] = {
     {.name = "plus_improved_hanging",          .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusImprovedHanging},
     {.name = "plus_enemy_bouncing",            .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusEnemyBouncing},
     {.name = "plus_talk_npcs",                 .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusTalkNPCs},
+    {.name = "plus_improved_controls",         .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusImprovedControls},
+    {.name = "plus_full_air_control",          .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusFullAirControl},
     {.name = "coop_nametags",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configNametags},
     {.name = "coop_mod_dev_mode",              .type = CONFIG_TYPE_BOOL,   .boolValue   = &configModDevMode},
     {.name = "coop_bouncy_bounds",             .type = CONFIG_TYPE_UINT,   .uintValue   = &configBouncyLevelBounds},

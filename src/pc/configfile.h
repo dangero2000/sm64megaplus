@@ -161,6 +161,8 @@ extern bool         configPlusImprovedSwimming;
 extern bool         configPlusImprovedHanging;
 extern bool         configPlusEnemyBouncing;
 extern bool         configPlusTalkNPCs;
+extern bool         configPlusImprovedControls;
+extern bool         configPlusFullAirControl;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;

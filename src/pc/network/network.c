@@ -94,6 +94,8 @@ struct ServerSettings gServerSettings = {
     .improvedHanging = FALSE,
     .enemyBouncing = FALSE,
     .talkNPCs = FALSE,
+    .improvedControls = FALSE,
+    .fullAirControl = FALSE,
 };
 
 struct NametagsSettings gNametagsSettings = {
@@ -148,6 +150,8 @@ bool network_init(enum NetworkType inNetworkType, bool reconnecting) {
     gServerSettings.improvedHanging = configPlusImprovedHanging;
     gServerSettings.enemyBouncing = configPlusEnemyBouncing;
     gServerSettings.talkNPCs = configPlusTalkNPCs;
+    gServerSettings.improvedControls = configPlusImprovedControls;
+    gServerSettings.fullAirControl = configPlusFullAirControl;
 
     gNametagsSettings.showHealth = false;
     gNametagsSettings.showSelfTag = false;

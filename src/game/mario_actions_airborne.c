@@ -149,6 +149,12 @@ Pressing the B button in the air can trigger a jump kick (at lower speeds) or a 
 s32 check_kick_or_dive_in_air(struct MarioState *m) {
     if (!m) { return 0; }
     if (m->input & INPUT_B_PRESSED) {
+        if (gServerSettings.improvedControls) {
+            if (m->forwardVel >= 28.0f && m->controller->stickMag > 48.0f) {
+                return set_mario_action(m, ACT_DIVE, 1);
+            }
+            return set_mario_action(m, ACT_JUMP_KICK, 0);
+        }
         return set_mario_action(m, m->forwardVel > 28.0f ? ACT_DIVE : ACT_JUMP_KICK, 0);
     }
     return FALSE;
@@ -267,8 +273,20 @@ void update_air_with_turn(struct MarioState *m) {
             intendedDYaw = m->intendedYaw - m->faceAngle[1];
             intendedMag = m->intendedMag / 32.0f;
 
-            m->forwardVel += 1.5f * coss(intendedDYaw) * intendedMag;
-            m->faceAngle[1] += 512.0f * sins(intendedDYaw) * intendedMag;
+            if (gServerSettings.improvedControls) {
+                if ((m->forwardVel > 0 && intendedMag * coss(intendedDYaw) > 0)
+                 || (m->forwardVel < 0 && intendedMag * coss(intendedDYaw) < 0)) {
+                    if (m->action != ACT_WALL_KICK_AIR) {
+                        m->forwardVel += intendedMag * coss(intendedDYaw) * 1.5f;
+                    }
+                } else {
+                    m->forwardVel += intendedMag * coss(intendedDYaw) * 3.5f;
+                }
+                m->faceAngle[1] += 1024.0f * sins(intendedDYaw) * intendedMag;
+            } else {
+                m->forwardVel += 1.5f * coss(intendedDYaw) * intendedMag;
+                m->faceAngle[1] += 512.0f * sins(intendedDYaw) * intendedMag;
+            }
         }
 
         //! Uncapped air speed. Net positive when moving forward.
@@ -303,8 +321,40 @@ void update_air_without_turn(struct MarioState *m) {
             intendedDYaw = m->intendedYaw - m->faceAngle[1];
             intendedMag = m->intendedMag / 32.0f;
 
-            m->forwardVel += intendedMag * coss(intendedDYaw) * 1.5f;
-            sidewaysSpeed = intendedMag * sins(intendedDYaw) * 10.0f;
+            // Plus's canTurn call-site parameter, inferred from the action so
+            // the Lua-visible signature stays unchanged
+            u32 canTurn = !(m->action == ACT_DIVE || m->action == ACT_CRAZY_BOX_BOUNCE
+                         || m->action == ACT_FORWARD_ROLLOUT || m->action == ACT_BACKWARD_ROLLOUT
+                         || m->action == ACT_SLIDE_KICK);
+
+            if (gServerSettings.improvedControls && m->action != ACT_LONG_JUMP) {
+                if ((m->forwardVel > 0 && intendedMag * coss(intendedDYaw) > 0)
+                 || (m->forwardVel < 0 && intendedMag * coss(intendedDYaw) < 0)) {
+                    if (m->action != ACT_WALL_KICK_AIR) {
+                        m->forwardVel += intendedMag * coss(intendedDYaw) * 1.5f;
+                    }
+                } else {
+                    m->forwardVel += intendedMag * coss(intendedDYaw) * 3.5f;
+                }
+                if (gServerSettings.fullAirControl && canTurn) {
+                    sidewaysSpeed = intendedMag * sins(intendedDYaw) * 7.5f;
+                    m->faceAngle[1] += 768.0f * sins(intendedDYaw) * intendedMag;
+                } else if (canTurn) {
+                    sidewaysSpeed = intendedMag * sins(intendedDYaw) * 15.0f;
+                    m->faceAngle[1] += 320.0f * sins(intendedDYaw) * intendedMag;
+                } else {
+                    sidewaysSpeed = intendedMag * sins(intendedDYaw) * 15.0f;
+                    m->faceAngle[1] += 64.0f * sins(intendedDYaw) * intendedMag;
+                }
+            } else {
+                m->forwardVel += intendedMag * coss(intendedDYaw) * 1.5f;
+                if (gServerSettings.fullAirControl && canTurn) {
+                    sidewaysSpeed = intendedMag * sins(intendedDYaw) * 5.0f;
+                    m->faceAngle[1] += 768.0f * sins(intendedDYaw) * intendedMag;
+                } else {
+                    sidewaysSpeed = intendedMag * sins(intendedDYaw) * 10.0f;
+                }
+            }
         }
 
         //! Uncapped air speed. Net positive when moving forward.
@@ -554,6 +604,13 @@ u32 common_air_action_step(struct MarioState *m, u32 landAction, s32 animation, 
 
 s32 act_jump(struct MarioState *m) {
     if (!m) { return 0; }
+    if (gServerSettings.improvedControls && m->actionTimer < 1) {
+        m->actionTimer++;
+        if ((m->input & INPUT_Z_PRESSED) && m->forwardVel > 10.0f) {
+            return set_jumping_action(m, ACT_LONG_JUMP, 0);
+        }
+    }
+
     if (check_kick_or_dive_in_air(m)) {
         return TRUE;
     }
@@ -1054,9 +1111,12 @@ s32 act_ground_pound(struct MarioState *m) {
                 m->peakHeight = m->pos[1];
                 vec3f_copy(m->marioObj->header.gfx.pos, m->pos);
             }
+            if (gServerSettings.improvedControls) { m->vel[1] = -24.0f; }
+        } else if (gServerSettings.improvedControls) {
+            m->vel[1] = -54.0f;
         }
 
-        m->vel[1] = -50.0f;
+        if (!gServerSettings.improvedControls) { m->vel[1] = -50.0f; }
         mario_set_forward_vel(m, 0.0f);
 
         set_character_animation(m, m->actionArg == 0 ? CHAR_ANIM_START_GROUND_POUND
@@ -1066,7 +1126,7 @@ s32 act_ground_pound(struct MarioState *m) {
         }
 
         m->actionTimer++;
-        if (m->actionTimer >= m->marioObj->header.gfx.animInfo.curAnim->loopEnd + 4) {
+        if (m->actionTimer >= m->marioObj->header.gfx.animInfo.curAnim->loopEnd + (gServerSettings.improvedControls ? 2 : 4)) {
             play_character_sound(m, CHAR_SOUND_GROUND_POUND_WAH);
             m->actionState = 1;
         }
@@ -1093,7 +1153,8 @@ s32 act_ground_pound(struct MarioState *m) {
             }
             if (m->playerIndex == 0) { set_camera_shake_from_hit(SHAKE_GROUND_POUND); }
         } else if (stepResult == AIR_STEP_HIT_WALL) {
-            if (gLevelValues.fixCollisionBugs && gLevelValues.fixCollisionBugsGroundPoundBonks) {
+            if ((gLevelValues.fixCollisionBugs && gLevelValues.fixCollisionBugsGroundPoundBonks)
+             || gServerSettings.improvedControls) {
                 // do nothing
             } else {
                 mario_set_forward_vel(m, -16.0f);

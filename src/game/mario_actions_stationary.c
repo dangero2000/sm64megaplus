@@ -766,7 +766,11 @@ s32 act_start_crouching(struct MarioState *m) {
     }
 
     stationary_ground_step(m);
-    set_character_animation(m, CHAR_ANIM_START_CROUCHING);
+    if (gServerSettings.improvedControls) {
+        set_character_anim_with_accel(m, CHAR_ANIM_START_CROUCHING, 0x26000);
+    } else {
+        set_character_animation(m, CHAR_ANIM_START_CROUCHING);
+    }
     if (is_anim_past_end(m)) {
         set_mario_action(m, ACT_CROUCHING, 0);
     }
@@ -792,7 +796,11 @@ s32 act_stop_crouching(struct MarioState *m) {
     }
 
     stationary_ground_step(m);
-    set_character_animation(m, CHAR_ANIM_STOP_CROUCHING);
+    if (gServerSettings.improvedControls) {
+        set_character_anim_with_accel(m, CHAR_ANIM_STOP_CROUCHING, 0x26000);
+    } else {
+        set_character_animation(m, CHAR_ANIM_STOP_CROUCHING);
+    }
     if (is_anim_past_end(m)) {
         set_mario_action(m, ACT_IDLE, 0);
     }

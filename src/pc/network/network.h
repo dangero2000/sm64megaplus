@@ -100,6 +100,8 @@ struct ServerSettings {
     u8 improvedHanging;
     u8 enemyBouncing;
     u8 talkNPCs;
+    u8 improvedControls;
+    u8 fullAirControl;
 };
 
 struct NametagsSettings {
