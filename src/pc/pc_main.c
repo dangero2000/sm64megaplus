@@ -507,6 +507,7 @@ void* main_game_init(UNUSED void* dummy) {
 
 static void a11y_prompt_on_yes(UNUSED struct DjuiBase* caller) {
     configBlindAccess = true;
+    configPlusEnhancedAudioPan = true;
     gA11ySpeechForced = false;
     speech_say("Blindness accessibility enabled.", true);
 }

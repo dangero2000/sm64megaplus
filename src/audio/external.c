@@ -1,4 +1,5 @@
 #include <ultra64.h>
+#include <math.h>
 #include "sm64.h"
 #include "heap.h"
 #include "load.h"
@@ -19,6 +20,7 @@
 #include "pc/lua/utils/smlua_level_utils.h"
 #include "pc/lua/smlua_hooks.h"
 #include "pc/dialog_table.h"
+#include "pc/configfile.h"
 #include "dialog_ids.h"
 
 #if defined(VERSION_EU) || defined(VERSION_SH)
@@ -1220,6 +1222,17 @@ f32 get_sound_pan(f32 x, f32 z) {
     f32 absX;
     f32 absZ;
     f32 pan;
+
+    // accessibility: true angle-proportional stereo, so a sound's direction
+    // is audible — 90 degrees right sits fully in the right ear
+    if (configPlusEnhancedAudioPan) {
+        f32 dist = sqrtf(x * x + z * z);
+        if (dist < 1.0f) { return 0.5f; }
+        pan = 0.5f + 0.5f * (x / dist);
+        if (pan < 0.02f) { pan = 0.02f; }
+        if (pan > 0.98f) { pan = 0.98f; }
+        return pan;
+    }
 
     absX = (x < 0 ? -x : x);
     if (absX > AUDIO_MAX_DISTANCE) {
