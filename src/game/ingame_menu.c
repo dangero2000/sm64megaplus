@@ -45,6 +45,12 @@
 static s32 sA11ySpokenDialogID = DIALOG_NONE;
 static s16 sA11ySpokenPagePos = -1;
 static s8 sA11ySpokenChoice = 0;
+
+// pause menu narration state; 0 / -2 are "nothing spoken yet" sentinels so the
+// first announcement after opening queues behind "Paused" instead of cutting it
+static s8 sA11yPauseOptionLast = 0;
+static s8 sA11yPauseCamLast = 0;
+static s8 sA11yPauseCastleLast = -2;
 #include "pc/dialog_table.h"
 
 u16 gDialogColorFadeTimer;
@@ -2576,6 +2582,23 @@ void render_pause_camera_options(s16 x, s16 y, s8 *index, s16 xIndex) {
 
     handle_menu_scrolling(MENU_SCROLL_HORIZONTAL, index, 1, 2);
 
+    if (index[0] != sA11yPauseCamLast) {
+        bool a11yFirst = (sA11yPauseCamLast == 0);
+        sA11yPauseCamLast = index[0];
+        char a11yPart1[128];
+        char a11yPart2[128];
+        char a11ySpoken[280];
+        if (index[0] == 1) {
+            convert_string_sm64_to_ascii(a11yPart1, textLakituMario);
+            convert_string_sm64_to_ascii(a11yPart2, textNormalUpClose);
+        } else {
+            convert_string_sm64_to_ascii(a11yPart1, textLakituStop);
+            convert_string_sm64_to_ascii(a11yPart2, textNormalFixed);
+        }
+        snprintf(a11ySpoken, sizeof(a11ySpoken), "%s, %s", a11yPart1, a11yPart2);
+        speech_say(a11ySpoken, !a11yFirst);
+    }
+
     gSPDisplayList(gDisplayListHead++, dl_ia_text_begin);
     gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, gDialogTextAlpha);
 
@@ -2639,6 +2662,20 @@ void render_pause_course_options(s16 x, s16 y, s8 *index, s16 yIndex) {
 #endif
 
     handle_menu_scrolling(MENU_SCROLL_VERTICAL, index, 1, 4);
+
+    if (index[0] != 4) { sA11yPauseCamLast = 0; }
+    if (index[0] != sA11yPauseOptionLast) {
+        bool a11yFirst = (sA11yPauseOptionLast == 0);
+        sA11yPauseOptionLast = index[0];
+        char a11yLabel[128];
+        switch (index[0]) {
+            case 1:  convert_string_sm64_to_ascii(a11yLabel, textContinue);     break;
+            case 2:  convert_string_sm64_to_ascii(a11yLabel, textExitCourse);   break;
+            case 3:  snprintf(a11yLabel, sizeof(a11yLabel), "Exit to castle");  break;
+            default: convert_string_sm64_to_ascii(a11yLabel, textCameraAngleR); break;
+        }
+        speech_say(a11yLabel, !a11yFirst);
+    }
 
     gSPDisplayList(gDisplayListHead++, dl_ia_text_begin);
     gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, gDialogTextAlpha);
@@ -2771,6 +2808,30 @@ void render_pause_castle_course_stars(s16 x, s16 y, s16 fileNum, s16 courseNum) 
     print_generic_string(x + 14, y + 13, str);
 }
 
+// narrate the selected row of the castle pause course list; flagsIndex is -1
+// for the classic display which has no flags row
+static void a11y_speak_pause_castle_selection(const u8* courseName, s32 index, s32 castleStarsIndex, s32 flagsIndex) {
+    if (index == sA11yPauseCastleLast) { return; }
+    bool a11yFirst = (sA11yPauseCastleLast == -2);
+    sA11yPauseCastleLast = index;
+
+    char nameAscii[256];
+    convert_string_sm64_to_ascii(nameAscii, courseName);
+
+    char spoken[384];
+    if (flagsIndex >= 0 && index == flagsIndex) {
+        snprintf(spoken, sizeof(spoken), "Progress flags");
+    } else if (index >= castleStarsIndex) {
+        s32 total = save_file_get_total_star_count(gCurrSaveFileNum - 1, COURSE_BONUS_STAGES - 1, COURSE_MAX - 1);
+        snprintf(spoken, sizeof(spoken), "%s, %d stars", nameAscii, (int)total);
+    } else {
+        s32 stars = save_file_get_course_star_count(gCurrSaveFileNum - 1, index);
+        s32 coins = save_file_get_course_coin_score(gCurrSaveFileNum - 1, index);
+        snprintf(spoken, sizeof(spoken), "%s, %d stars, %d coins", nameAscii, (int)stars, (int)coins);
+    }
+    speech_say(spoken, !a11yFirst);
+}
+
 void render_pause_castle_main_strings(s16 x, s16 y) {
 #ifdef VERSION_EU
     u8 textCoin[] = { TEXT_COIN };
@@ -2843,6 +2904,8 @@ void render_pause_castle_main_strings(s16 x, s16 y) {
 #endif
 
     gSPDisplayList(gDisplayListHead++, dl_ia_text_end);
+
+    a11y_speak_pause_castle_selection(courseName, gDialogLineNum, COURSE_STAGES_COUNT, -1);
 }
 
 #define INDEX_CASTLE_STARS (COURSE_COUNT)
@@ -3029,6 +3092,8 @@ void render_pause_castle_main_strings_extended(s16 x, s16 y) {
     }
 
     gSPDisplayList(gDisplayListHead++, dl_ia_text_end);
+
+    a11y_speak_pause_castle_selection(courseName, gDialogLineNum, INDEX_CASTLE_STARS, INDEX_FLAGS);
 }
 
 s8 gCourseCompleteCoinsEqual = 0;
@@ -3052,6 +3117,10 @@ s16 render_pause_courses_and_castle(void) {
 #else
             play_sound(SOUND_MENU_PAUSE_HIGHPRIO, gGlobalSoundSource);
 #endif
+            speech_say("Paused", true);
+            sA11yPauseOptionLast = 0;
+            sA11yPauseCamLast = 0;
+            sA11yPauseCastleLast = -2;
 
             if (COURSE_IS_VALID_COURSE(gCurrCourseNum)) {
                 change_dialog_camera_angle();
