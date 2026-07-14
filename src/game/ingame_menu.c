@@ -3128,7 +3128,7 @@ s16 render_pause_courses_and_castle(void) {
 #else
             play_sound(SOUND_MENU_PAUSE_HIGHPRIO, gGlobalSoundSource);
 #endif
-            speech_say("Paused", true);
+            speech_say("Paused. Press R, right shift, for settings.", true);
             sA11yPauseOptionLast = 0;
             sA11yPauseCamLast = 0;
             sA11yPauseCastleLast = -2;
