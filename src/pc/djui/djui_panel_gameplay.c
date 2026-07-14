@@ -13,6 +13,8 @@ void djui_panel_gameplay_create(struct DjuiBase* caller) {
         djui_checkbox_create(body, "Disable fall damage", &configPlusDisableFallDamage, NULL);
         djui_checkbox_create(body, "Improved swimming", &configPlusImprovedSwimming, NULL);
         djui_checkbox_create(body, "Improved hanging", &configPlusImprovedHanging, NULL);
+        djui_checkbox_create(body, "Bounce on enemies with A", &configPlusEnemyBouncing, NULL);
+        djui_checkbox_create(body, "Easier NPC talking", &configPlusTalkNPCs, NULL);
 
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
     }

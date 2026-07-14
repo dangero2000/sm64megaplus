@@ -92,6 +92,8 @@ struct ServerSettings gServerSettings = {
     .disableFallDamage = FALSE,
     .improvedSwimming = FALSE,
     .improvedHanging = FALSE,
+    .enemyBouncing = FALSE,
+    .talkNPCs = FALSE,
 };
 
 struct NametagsSettings gNametagsSettings = {
@@ -144,6 +146,8 @@ bool network_init(enum NetworkType inNetworkType, bool reconnecting) {
     gServerSettings.disableFallDamage = configPlusDisableFallDamage;
     gServerSettings.improvedSwimming = configPlusImprovedSwimming;
     gServerSettings.improvedHanging = configPlusImprovedHanging;
+    gServerSettings.enemyBouncing = configPlusEnemyBouncing;
+    gServerSettings.talkNPCs = configPlusTalkNPCs;
 
     gNametagsSettings.showHealth = false;
     gNametagsSettings.showSelfTag = false;

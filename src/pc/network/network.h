@@ -98,6 +98,8 @@ struct ServerSettings {
     u8 disableFallDamage;
     u8 improvedSwimming;
     u8 improvedHanging;
+    u8 enemyBouncing;
+    u8 talkNPCs;
 };
 
 struct NametagsSettings {

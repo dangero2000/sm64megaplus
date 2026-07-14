@@ -1883,7 +1883,11 @@ u32 interact_hit_from_below(struct MarioState *m, UNUSED u32 interactType, struc
 #endif
                 return drop_and_set_mario_action(m, ACT_TWIRLING, 0);
             } else {
-                bounce_off_object(m, o, 30.0f);
+                if (gServerSettings.enemyBouncing) {
+                    bounce_off_object(m, o, (m->input & INPUT_A_DOWN) ? 48.0f : 22.0f);
+                } else {
+                    bounce_off_object(m, o, 30.0f);
+                }
             }
         }
     } else if (take_damage_and_knock_back(m, o)) {
@@ -1920,7 +1924,11 @@ u32 interact_bounce_top(struct MarioState *m, UNUSED u32 interactType, struct Ob
 #endif
                 return drop_and_set_mario_action(m, ACT_TWIRLING, 0);
             } else {
-                bounce_off_object(m, o, 30.0f);
+                if (gServerSettings.enemyBouncing) {
+                    bounce_off_object(m, o, (m->input & INPUT_A_DOWN) ? 48.0f : 22.0f);
+                } else {
+                    bounce_off_object(m, o, 30.0f);
+                }
             }
         }
     } else if (take_damage_and_knock_back(m, o)) {
@@ -2240,7 +2248,8 @@ u32 mario_can_talk(struct MarioState *m, u32 arg) {
         return TRUE;
     }
 
-    if (m->action == ACT_WALKING) {
+    if (m->action == ACT_WALKING
+     || (gServerSettings.talkNPCs && (m->action == ACT_DECELERATING || m->action == ACT_BRAKING || m->action == ACT_BRAKING_STOP))) {
         if (arg) {
             return TRUE;
         }
@@ -2271,7 +2280,7 @@ u32 check_read_sign(struct MarioState *m, struct Object *o) {
     if (!m || !o) { return FALSE; }
     if ((m->input & READ_MASK) && mario_can_talk(m, 0) && object_facing_mario(m, o, SIGN_RANGE)) {
         s16 facingDYaw = (s16)(o->oMoveAngleYaw + 0x8000) - m->faceAngle[1];
-        if (facingDYaw >= -SIGN_RANGE && facingDYaw <= SIGN_RANGE) {
+        if ((facingDYaw >= -SIGN_RANGE && facingDYaw <= SIGN_RANGE) || gServerSettings.talkNPCs) {
             f32 targetX = o->oPosX + 105.0f * sins(o->oMoveAngleYaw);
             f32 targetZ = o->oPosZ + 105.0f * coss(o->oMoveAngleYaw);
 
@@ -2292,7 +2301,7 @@ u32 check_npc_talk(struct MarioState *m, struct Object *o) {
     if (!m || !o) { return FALSE; }
     if ((m->input & READ_MASK) && mario_can_talk(m, 1)) {
         s16 facingDYaw = mario_obj_angle_to_object(m, o) - m->faceAngle[1];
-        if (facingDYaw >= -0x4000 && facingDYaw <= 0x4000) {
+        if ((facingDYaw >= -0x4000 && facingDYaw <= 0x4000) || gServerSettings.talkNPCs) {
             o->oInteractStatus = INT_STATUS_INTERACTED;
 
             m->interactObj = o;

@@ -159,6 +159,8 @@ extern unsigned int configStayInLevelAfterStar;
 extern bool         configPlusDisableFallDamage;
 extern bool         configPlusImprovedSwimming;
 extern bool         configPlusImprovedHanging;
+extern bool         configPlusEnemyBouncing;
+extern bool         configPlusTalkNPCs;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;
