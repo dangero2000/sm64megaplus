@@ -8,6 +8,7 @@
 #include "pc/controller/controller_sdl.h"
 #include "pc/controller/controller_mouse.h"
 #include "pc/controller/controller_keyboard.h"
+#include "pc/single_player.h"
 #include "pc/utils/misc.h"
 #include "pc/network/network.h"
 
@@ -242,7 +243,7 @@ bool djui_interactable_on_key_down(int scancode) {
 
     if ((gDjuiPlayerList != NULL || gDjuiModList != NULL)) {
         for (int i = 0; i < MAX_BINDS; i++) {
-            if (scancode == (int)configKeyPlayerList[i] && !gDjuiInMainMenu && gNetworkType != NT_NONE) {
+            if (scancode == (int)configKeyPlayerList[i] && !gDjuiInMainMenu && gNetworkType != NT_NONE && !gSinglePlayerSession) {
                 if (gServerSettings.enablePlayerList) {
                     if (gDjuiPlayerList != NULL) {
                         djui_base_set_visible(&gDjuiPlayerList->base, true);

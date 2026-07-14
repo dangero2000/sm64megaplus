@@ -4,6 +4,7 @@
 #include "pc/network/network.h"
 #include "pc/lua/smlua_hooks.h"
 #include "pc/chat_commands.h"
+#include "pc/single_player.h"
 #include "pc/configfile.h"
 #include "djui.h"
 #include "engine/math_util.h"
@@ -512,6 +513,7 @@ static void djui_chat_box_input_on_scroll(UNUSED struct DjuiBase *base, UNUSED f
 }
 
 void djui_chat_box_toggle(void) {
+    if (gSinglePlayerSession) { return; }
     if (gDjuiChatBox == NULL) { return; }
     if (!gDjuiChatBoxFocus) { sDjuiChatBoxClearText = true; }
     gDjuiChatBoxFocus = !gDjuiChatBoxFocus;

@@ -12,6 +12,7 @@
 #include "pc/pc_main.h"
 #include "pc/network/network.h"
 #include "pc/lua/smlua_hooks.h"
+#include "pc/single_player.h"
 #include "game/object_helpers.h"
 #include "behavior_table.h"
 
@@ -70,7 +71,7 @@ void djui_panel_pause_create(struct DjuiBase* caller) {
         defaultBase = &button3->base;
 
         if (gNetworkType == NT_SERVER) {
-            djui_button_create(body, DLANG(PAUSE, SERVER_SETTINGS), DJUI_BUTTON_STYLE_NORMAL, djui_panel_host_create);
+            djui_button_create(body, gSinglePlayerSession ? "Gameplay Settings" : DLANG(PAUSE, SERVER_SETTINGS), DJUI_BUTTON_STYLE_NORMAL, djui_panel_host_create);
         } else {
             djui_button_create(body, DLANG(PAUSE, SERVER_SETTINGS), DJUI_BUTTON_STYLE_NORMAL, djui_panel_client_server_settings_create);
         }
