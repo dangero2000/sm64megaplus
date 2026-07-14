@@ -2844,6 +2844,7 @@ void render_pause_castle_main_strings(s16 x, s16 y) {
     s16 starNum = gDialogLineNum;
 
     handle_menu_scrolling(MENU_SCROLL_VERTICAL, &gDialogLineNum, -1, COURSE_STAGES_COUNT + 1);
+    s16 a11yScrolled = (gDialogLineNum != starNum);
 
     if (gDialogLineNum == COURSE_STAGES_COUNT + 1) {
         gDialogLineNum = 0;
@@ -2905,6 +2906,11 @@ void render_pause_castle_main_strings(s16 x, s16 y) {
 
     gSPDisplayList(gDisplayListHead++, dl_ia_text_end);
 
+    // a scroll that snapped back to the same row still re-announces it, so the
+    // player knows the list has nowhere else to go
+    if (a11yScrolled && gDialogLineNum == starNum && sA11yPauseCastleLast == starNum) {
+        sA11yPauseCastleLast = -3;
+    }
     a11y_speak_pause_castle_selection(courseName, gDialogLineNum, COURSE_STAGES_COUNT, -1);
 }
 
@@ -3015,6 +3021,7 @@ void render_pause_castle_main_strings_extended(s16 x, s16 y) {
     // Indices -1 and 26 are used to loop back respectively to Flags and Course 1
     s8 prevIndex = gDialogLineNum;
     handle_menu_scrolling(MENU_SCROLL_VERTICAL, &gDialogLineNum, INDEX_MIN, INDEX_MAX);
+    s16 a11yScrolled = (gDialogLineNum != prevIndex);
     s8 scrollDir = (gDialogLineNum >= prevIndex ? +1 : -1);
     if (gDialogLineNum >= INDEX_MAX) {
         gDialogLineNum = 0;
@@ -3093,6 +3100,10 @@ void render_pause_castle_main_strings_extended(s16 x, s16 y) {
 
     gSPDisplayList(gDisplayListHead++, dl_ia_text_end);
 
+    // a scroll that snapped back to the same row still re-announces it
+    if (a11yScrolled && gDialogLineNum == prevIndex && sA11yPauseCastleLast == prevIndex) {
+        sA11yPauseCastleLast = -3;
+    }
     a11y_speak_pause_castle_selection(courseName, gDialogLineNum, INDEX_CASTLE_STARS, INDEX_FLAGS);
 }
 
