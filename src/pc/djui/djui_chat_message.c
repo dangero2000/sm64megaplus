@@ -8,6 +8,7 @@
 #include "djui_hud_utils.h"
 #include "pc/debuglog.h"
 #include "pc/lua/smlua_hooks.h"
+#include "pc/accessibility/speech.h"
 
 #define DJUI_CHAT_LIFE_TIME 10.0f
 
@@ -71,6 +72,15 @@ void djui_chat_message_create_from(u8 globalIndex, const char* message) {
 
 void djui_chat_message_create(const char* message) {
     if (gDjuiChatBox == NULL || gDjuiChatBox->chatFlow == NULL) { return; }
+
+    // speak chat and system messages (queued, so menu narration isn't cut off)
+    {
+        char spoken[MAX_CHAT_PACKET_LENGTH + 64];
+        snprintf(spoken, sizeof(spoken), "%s", message);
+        djui_text_remove_colors(spoken);
+        speech_say(spoken, false);
+    }
+
     struct DjuiChatMessage* chatMessage = calloc(1, sizeof(struct DjuiChatMessage));
     struct DjuiBase* base = &chatMessage->base;
     djui_base_init(&gDjuiChatBox->chatFlow->base, base, djui_chat_message_render, djui_chat_message_destroy);
