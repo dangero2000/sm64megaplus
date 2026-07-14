@@ -14,6 +14,7 @@
 #include "menu/file_select.h"
 #include "pc/djui/djui.h"
 #include "pc/djui/djui_panel_pause.h"
+#include "pc/accessibility/narrate.h"
 
 static int keyboard_buttons_down;
 
@@ -40,6 +41,14 @@ bool keyboard_on_key_down(int scancode) {
     if (djui_interactable_on_key_down(scancode)) {
         keyboard_lastkey = scancode;
         return FALSE;
+    }
+
+    // speak HUD status on the accessibility bind
+    for (int i = 0; i < MAX_BINDS; i++) {
+        if (configKeySpeakHud[i] != VK_INVALID && configKeySpeakHud[i] == (unsigned int)scancode) {
+            narrate_hud_status();
+            break;
+        }
     }
 
     int mapped = keyboard_map_scancode(scancode);
