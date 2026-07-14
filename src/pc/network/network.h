@@ -96,6 +96,8 @@ struct ServerSettings {
     u8 pauseAnywhere;
     // Plus gameplay options
     u8 disableFallDamage;
+    u8 improvedSwimming;
+    u8 improvedHanging;
 };
 
 struct NametagsSettings {

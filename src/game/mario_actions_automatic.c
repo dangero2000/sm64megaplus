@@ -406,7 +406,7 @@ s32 update_hang_moving(struct MarioState *m) {
     if (!m) { return 0; }
     s32 stepResult;
     Vec3f nextPos = { 0 };
-    f32 maxSpeed = 4.0f;
+    f32 maxSpeed = gServerSettings.improvedHanging ? 8.0f : 4.0f;
 
     m->forwardVel += 1.0f;
     if (m->forwardVel > maxSpeed) {
@@ -461,7 +461,8 @@ s32 act_start_hanging(struct MarioState *m) {
         return set_mario_action(m, ACT_HANGING, 0);
     }
 
-    if (!(m->input & INPUT_A_DOWN)) {
+    if ((!(m->input & INPUT_A_DOWN) && !gServerSettings.improvedHanging)
+     || ((m->input & INPUT_A_PRESSED) && gServerSettings.improvedHanging)) {
         return set_mario_action(m, ACT_FREEFALL, 0);
     }
 
@@ -490,7 +491,8 @@ s32 act_hanging(struct MarioState *m) {
         return set_mario_action(m, ACT_HANG_MOVING, m->actionArg);
     }
 
-    if (!(m->input & INPUT_A_DOWN)) {
+    if ((!(m->input & INPUT_A_DOWN) && !gServerSettings.improvedHanging)
+     || ((m->input & INPUT_A_PRESSED) && gServerSettings.improvedHanging)) {
         return set_mario_action(m, ACT_FREEFALL, 0);
     }
 
@@ -515,7 +517,8 @@ s32 act_hanging(struct MarioState *m) {
 
 s32 act_hang_moving(struct MarioState *m) {
     if (!m) { return 0; }
-    if (!(m->input & INPUT_A_DOWN)) {
+    if ((!(m->input & INPUT_A_DOWN) && !gServerSettings.improvedHanging)
+     || ((m->input & INPUT_A_PRESSED) && gServerSettings.improvedHanging)) {
         return set_mario_action(m, ACT_FREEFALL, 0);
     }
 
@@ -545,7 +548,7 @@ s32 act_hang_moving(struct MarioState *m) {
         }
     }
 
-    if (update_hang_moving(m) == HANG_LEFT_CEIL) {
+    if (update_hang_moving(m) == HANG_LEFT_CEIL && !gServerSettings.improvedHanging) {
         set_mario_action(m, ACT_FREEFALL, 0);
     }
 

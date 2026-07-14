@@ -90,6 +90,8 @@ struct ServerSettings gServerSettings = {
     .pauseAnywhere = FALSE,
     .pvpType = PLAYER_PVP_CLASSIC,
     .disableFallDamage = FALSE,
+    .improvedSwimming = FALSE,
+    .improvedHanging = FALSE,
 };
 
 struct NametagsSettings gNametagsSettings = {
@@ -140,6 +142,8 @@ bool network_init(enum NetworkType inNetworkType, bool reconnecting) {
     gServerSettings.pvpType = configPvpType;
     gServerSettings.headlessServer = gCLIOpts.headless && (inNetworkType == NT_SERVER);
     gServerSettings.disableFallDamage = configPlusDisableFallDamage;
+    gServerSettings.improvedSwimming = configPlusImprovedSwimming;
+    gServerSettings.improvedHanging = configPlusImprovedHanging;
 
     gNametagsSettings.showHealth = false;
     gNametagsSettings.showSelfTag = false;
