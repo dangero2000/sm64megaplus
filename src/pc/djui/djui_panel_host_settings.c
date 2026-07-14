@@ -7,6 +7,7 @@
 #include "pc/utils/misc.h"
 #include "pc/configfile.h"
 #include "djui_inputbox.h"
+#include "djui_panel_gameplay.h"
 
 static unsigned int sKnockbackIndex = 0;
 struct DjuiInputbox* sPlayerAmount = NULL;
@@ -95,6 +96,7 @@ void djui_panel_host_settings_create(struct DjuiBase* caller) {
             sPlayerAmount = inputbox1;
         }
 
+        djui_button_create(body, "Plus Gameplay", DJUI_BUTTON_STYLE_NORMAL, djui_panel_gameplay_create);
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
     }
     djui_panel_add(caller, panel, NULL);
