@@ -44,6 +44,7 @@
 // last dialog page spoken for blindness accessibility; reset when the dialog closes
 static s32 sA11ySpokenDialogID = DIALOG_NONE;
 static s16 sA11ySpokenPagePos = -1;
+static s8 sA11ySpokenChoice = 0;
 #include "pc/dialog_table.h"
 
 u16 gDialogColorFadeTimer;
@@ -1150,6 +1151,7 @@ void reset_dialog_render_state(void) {
     gDialogID = DIALOG_NONE;
     sA11ySpokenDialogID = DIALOG_NONE;
     sA11ySpokenPagePos = -1;
+    sA11ySpokenChoice = 0;
     gDialogTextPos = 0;
     gLastDialogResponse = 0;
     gLastDialogPageStrPos = 0;
@@ -1890,6 +1892,48 @@ s8 gDialogCourseActNum = 1;
 #define DIAG_VAL2 240 // JP & US
 #endif
 
+// speak the currently selected option of a yes/no style dialog: the options
+// share the last line of the page, separated by a run of spaces
+static void a11y_speak_dialog_choice(struct DialogEntry* dialog) {
+    const u8* str = dialog->str;
+    s32 end = gDialogTextPos;
+    while (str[end] != 0xFF) { end++; }
+    s32 lineStart = gDialogTextPos;
+    for (s32 i = gDialogTextPos; i < end; i++) {
+        if (str[i] == 0xFE) { lineStart = i + 1; }
+    }
+
+    u8 line64[128];
+    s32 len = 0;
+    for (s32 i = lineStart; i < end && len < (s32)sizeof(line64) - 1; i++) {
+        line64[len++] = str[i];
+    }
+    line64[len] = 0xFF;
+    // 4 = SM64_TO_ASCII_MAX_CHAR_SIZE in level_info.c
+    char lineAscii[sizeof(line64) * 4 + 1];
+    convert_string_sm64_to_ascii(lineAscii, line64);
+
+    char* left = lineAscii;
+    while (*left == ' ') { left++; }
+    char* gap = strstr(left, "  ");
+
+    char spoken[256];
+    if (gap) {
+        char* right = gap;
+        while (*right == ' ') { right++; }
+        if (gDialogLineNum == 1) {
+            *gap = '\0';
+            snprintf(spoken, sizeof(spoken), "%s", left);
+        } else {
+            snprintf(spoken, sizeof(spoken), "%s", right);
+        }
+    } else {
+        snprintf(spoken, sizeof(spoken), "choice %d", gDialogLineNum);
+    }
+    // queue the initial selection right after the page text; interrupt on change
+    speech_say(spoken, sA11ySpokenChoice != 0);
+}
+
 void render_dialog_entries(void) {
 #ifdef VERSION_EU
     s8 lowerBound = 0;
@@ -1983,6 +2027,7 @@ void render_dialog_entries(void) {
                 gDialogID = DIALOG_NONE;
                 sA11ySpokenDialogID = DIALOG_NONE;
                 sA11ySpokenPagePos = -1;
+                sA11ySpokenChoice = 0;
                 gDialogTextPos = 0;
                 gLastDialogResponse = 0;
                 gLastDialogPageStrPos = 0;
@@ -2020,6 +2065,13 @@ void render_dialog_entries(void) {
 
     if (gLastDialogPageStrPos == -1 && gLastDialogResponse == 1) {
         render_dialog_triangle_choice();
+        // narrate the selected choice, but only once the page text has been spoken
+        if (gDialogID == sA11ySpokenDialogID && gDialogTextPos == sA11ySpokenPagePos
+            && gDialogLineNum >= 1 && gDialogLineNum <= 2
+            && gDialogLineNum != sA11ySpokenChoice && dialog->str != NULL) {
+            a11y_speak_dialog_choice(dialog);
+            sA11ySpokenChoice = gDialogLineNum;
+        }
     }
 #ifdef VERSION_EU
 #undef BORDER_HEIGHT
@@ -2040,6 +2092,7 @@ void render_dialog_entries(void) {
         && (gDialogID != sA11ySpokenDialogID || gDialogTextPos != sA11ySpokenPagePos)) {
         sA11ySpokenDialogID = gDialogID;
         sA11ySpokenPagePos = gDialogTextPos;
+        sA11ySpokenChoice = 0;
 
         u8 page64[512];
         s32 pageLen = 0;
