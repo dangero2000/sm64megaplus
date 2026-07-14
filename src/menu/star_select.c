@@ -28,6 +28,10 @@
 #include "game/level_info.h"
 #include "game/hud.h"
 #include "menu/ingame_text.h"
+#include "pc/accessibility/speech.h"
+
+// last act narrated for blindness accessibility; -1 re-announces the level name
+static s8 sA11ySpokenAct = -1;
 
 /**
  * @file star_select.c
@@ -120,6 +124,8 @@ void render_100_coin_star(u8 stars) {
  */
 void bhv_act_selector_init(void) {
     if (gCurrCourseNum == 0) { return; }
+
+    sA11ySpokenAct = -1;
 
     s16 i = 0;
     s32 selectorModelIDs[10] = { 0 };
@@ -285,6 +291,21 @@ void print_act_selector_strings(void) {
 
     const u8 *currLevelName = get_level_name_sm64(gCurrCourseNum, gCurrLevelNum, gCurrAreaIndex, 1);
     const u8 *selectedActName = get_star_name_sm64(gCurrCourseNum, sSelectedActIndex + 1, 1);
+
+    if (sA11ySpokenAct != sSelectedActIndex && selectedActName != NULL) {
+        char a11yActName[256];
+        convert_string_sm64_to_ascii(a11yActName, selectedActName);
+        if (sA11ySpokenAct == -1 && currLevelName != NULL) {
+            char a11yLevelName[256];
+            char a11yOut[560];
+            convert_string_sm64_to_ascii(a11yLevelName, currLevelName);
+            snprintf(a11yOut, sizeof(a11yOut), "%s. %s", a11yLevelName, a11yActName);
+            speech_say(a11yOut, true);
+        } else {
+            speech_say(a11yActName, true);
+        }
+        sA11ySpokenAct = sSelectedActIndex;
+    }
 #ifndef VERSION_EU
     s16 lvlNameX;
     s16 actNameX;

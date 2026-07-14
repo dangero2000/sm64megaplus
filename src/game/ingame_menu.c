@@ -1,5 +1,6 @@
 #include <ultra64.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "actors/common1.h"
 #include "area.h"
@@ -38,6 +39,10 @@
 #include "level_info.h"
 #include "pc/lua/utils/smlua_text_utils.h"
 #include "menu/ingame_text.h"
+#include "pc/accessibility/speech.h"
+
+// last dialog spoken for blindness accessibility; reset when the dialog closes
+static s32 sA11ySpokenDialogID = DIALOG_NONE;
 #include "pc/dialog_table.h"
 
 u16 gDialogColorFadeTimer;
@@ -1142,6 +1147,7 @@ void reset_dialog_render_state(void) {
     gDialogBoxOpenTimer = 90.0f;
     gDialogBoxState = DIALOG_STATE_OPENING;
     gDialogID = DIALOG_NONE;
+    sA11ySpokenDialogID = DIALOG_NONE;
     gDialogTextPos = 0;
     gLastDialogResponse = 0;
     gLastDialogPageStrPos = 0;
@@ -1897,6 +1903,15 @@ void render_dialog_entries(void) {
         return;
     }
 
+    if (gDialogID != sA11ySpokenDialogID && dialog->str != NULL) {
+        sA11ySpokenDialogID = gDialogID;
+        char* a11yText = convert_string_sm64_to_ascii(NULL, dialog->str);
+        if (a11yText) {
+            speech_say(a11yText, false);
+            free(a11yText);
+        }
+    }
+
 #ifdef VERSION_EU
     gDialogX = 0;
     gDialogY = 0;
@@ -1972,6 +1987,7 @@ void render_dialog_entries(void) {
             if (gDialogBoxOpenTimer == DEFAULT_DIALOG_BOX_ANGLE) {
                 gDialogBoxState = DIALOG_STATE_OPENING;
                 gDialogID = DIALOG_NONE;
+                sA11ySpokenDialogID = DIALOG_NONE;
                 gDialogTextPos = 0;
                 gLastDialogResponse = 0;
                 gLastDialogPageStrPos = 0;
