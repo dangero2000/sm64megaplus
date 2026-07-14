@@ -47,6 +47,7 @@
 #include "pc/djui/djui_ctx_display.h"
 #include "pc/djui/djui_fps_display.h"
 #include "pc/djui/djui_lua_profiler.h"
+#include "pc/djui/djui_panel_confirm.h"
 #include "pc/debuglog.h"
 #include "pc/utils/misc.h"
 #include "pc/mods/mods.h"
@@ -502,6 +503,12 @@ void* main_game_init(UNUSED void* dummy) {
     return NULL;
 }
 
+static void a11y_prompt_on_yes(UNUSED struct DjuiBase* caller) {
+    configBlindAccess = true;
+    gA11ySpeechForced = false;
+    speech_say("Blindness accessibility enabled.", true);
+}
+
 int main(int argc, char *argv[]) {
     // handle terminal arguments
     if (!parse_cli_opts(argc, argv)) { return 0; }
@@ -581,6 +588,17 @@ int main(int argc, char *argv[]) {
     djui_unicode_init();
     djui_init_late();
     djui_console_message_dequeue();
+
+    // offer blindness accessibility on first launch when a screen reader is running
+    if (!configBlindAccessPrompted && speech_screen_reader_detected()) {
+        configBlindAccessPrompted = true;
+        gA11ySpeechForced = true;
+        djui_panel_confirm_create(NULL, "Accessibility",
+            "A screen reader was detected.\n\nEnable blindness accessibility features?",
+            a11y_prompt_on_yes);
+        speech_say("A screen reader was detected. Enable blindness accessibility features? "
+                   "Use up and down arrows to choose, then press Enter.", true);
+    }
 
     show_update_popup();
 
