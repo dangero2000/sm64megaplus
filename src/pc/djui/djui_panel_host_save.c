@@ -71,6 +71,23 @@ static void djui_panel_host_save_update_button(struct DjuiButton* button, int sl
     djui_text_set_text(button->text, starString);
 }
 
+// the visual label leads with a star glyph speech can't render, and default
+// names make slots indistinguishable; describe them by slot letter instead
+static void djui_panel_host_save_slot_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    int slot = (int)base->tag;
+    snprintf(buf, bufSize, "Save slot %s, %s, %d stars, button",
+             sSaveLetters[slot], configSaveNames[slot],
+             (int)save_file_get_total_star_count(slot, 0, 24));
+}
+
+static void djui_panel_host_save_erase_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    snprintf(buf, bufSize, "Erase save slot %s, button", sSaveLetters[(int)base->tag]);
+}
+
+static void djui_panel_host_save_edit_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    snprintf(buf, bufSize, "Rename save slot %s, button", sSaveLetters[(int)base->tag]);
+}
+
 static void djui_panel_host_save_button_click(struct DjuiBase* caller) {
     configHostSaveSlot = caller->tag + 1;
     if (sSinglePlayerMode) {
@@ -115,10 +132,12 @@ void djui_panel_host_save_create(struct DjuiBase* caller) {
                 djui_panel_host_save_update_button(button1, i);
                 djui_base_set_size(&button1->base, 0.6f, 32);
                 button1->base.tag = i;
+                button1->base.a11y_describe = djui_panel_host_save_slot_a11y_describe;
                 sSaveButtons[i] = button1;
 
                 struct DjuiButton* button2 = djui_button_create(&rect1->base, DLANG(HOST_SAVE, ERASE), DJUI_BUTTON_STYLE_NORMAL, djui_panel_host_save_erase);
                 button2->base.tag = i;
+                button2->base.a11y_describe = djui_panel_host_save_erase_a11y_describe;
                 djui_base_set_size(&button2->base, 0.19f, 32);
                 djui_base_set_alignment(&button2->base, DJUI_HALIGN_CENTER, DJUI_VALIGN_TOP);
                 djui_base_set_location(&button2->base, configDjuiThemeCenter ? 127 : button1->rect->base.width.value + 98, 0);
@@ -126,6 +145,7 @@ void djui_panel_host_save_create(struct DjuiBase* caller) {
 
                 struct DjuiButton* button3 = djui_button_create(&rect1->base, DLANG(HOST_SAVE, EDIT), DJUI_BUTTON_STYLE_NORMAL, djui_panel_host_save_edit);
                 button3->base.tag = i;
+                button3->base.a11y_describe = djui_panel_host_save_edit_a11y_describe;
                 djui_base_set_size(&button3->base, 0.19f, 32);
                 djui_base_set_alignment(&button3->base, DJUI_HALIGN_RIGHT, DJUI_VALIGN_TOP);
             }
