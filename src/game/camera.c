@@ -3194,9 +3194,16 @@ void update_camera(struct Camera *c) {
         return;
     }
 
-    // accessibility: locked camera modes fully drive the camera (outside cutscenes)
-    if (!gDjuiInMainMenu && c->cutscene == 0 && locked_camera_update(c)) {
-        return;
+    // accessibility: locked camera modes fully drive the camera, but must not
+    // swallow cutscene triggers (doors, paintings, deaths, the intro) — if one
+    // is pending, start it and let the vanilla update run until it finishes
+    if (!gDjuiInMainMenu && c->cutscene == 0) {
+        u8 pendingCutscene = get_cutscene_from_mario_status(c);
+        if (pendingCutscene != 0) {
+            start_cutscene(c, pendingCutscene);
+        } else if (locked_camera_update(c)) {
+            return;
+        }
     }
 
     u8 isEnabled = update_romhack_camera_override(c);
