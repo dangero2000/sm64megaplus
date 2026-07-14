@@ -6,11 +6,13 @@
 #include "game/level_update.h"
 #include "game/save_file.h"
 #include "pc/configfile.h"
+#include "pc/single_player.h"
 
 static struct DjuiInputbox* sSaveNameInputBox = NULL;
 static struct DjuiBase* sSaveButtonCaller = NULL;
 static struct DjuiButton* sSaveButtons[NUM_SAVE_FILES] = { NULL };
 static s32 sButtonTag = 0;
+static bool sSinglePlayerMode = false;
 
 static char* sSaveLetters[NUM_SAVE_FILES] = { "A", "B", "C", "D" };
 
@@ -71,6 +73,10 @@ static void djui_panel_host_save_update_button(struct DjuiButton* button, int sl
 
 static void djui_panel_host_save_button_click(struct DjuiBase* caller) {
     configHostSaveSlot = caller->tag + 1;
+    if (sSinglePlayerMode) {
+        single_player_begin();
+        return;
+    }
     djui_panel_host_save_update_button((struct DjuiButton*)sSaveButtonCaller, configHostSaveSlot - 1);
     djui_panel_menu_back(caller);
 }
@@ -96,6 +102,7 @@ static void djui_panel_host_save_edit(struct DjuiBase* caller) {
 }
 
 void djui_panel_host_save_create(struct DjuiBase* caller) {
+    sSinglePlayerMode = false;
     sSaveButtonCaller = caller;
 
     struct DjuiThreePanel* panel = djui_panel_menu_create(DLANG(HOST_SAVE, SAVE_TITLE), false);
@@ -128,4 +135,10 @@ void djui_panel_host_save_create(struct DjuiBase* caller) {
     }
 
     djui_panel_add(caller, panel, NULL);
+}
+
+void djui_panel_single_player_create(struct DjuiBase* caller) {
+    djui_panel_host_save_create(caller);
+    // set after create, because create resets the mode for the host flow
+    sSinglePlayerMode = true;
 }
