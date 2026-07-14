@@ -37,6 +37,7 @@
 #include "pc/lua/smlua_hooks.h"
 #include "pc/djui/djui.h"
 #include "first_person_cam.h"
+#include "locked_camera.h"
 #include "rendering_graph_node.h"
 
 #define CBUTTON_MASK (U_CBUTTONS | D_CBUTTONS | L_CBUTTONS | R_CBUTTONS)
@@ -3190,6 +3191,11 @@ void update_camera(struct Camera *c) {
     update_camera_hud_status(c);
 
     if ((gOverrideFreezeCamera || get_first_person_enabled()) && !gDjuiInMainMenu) {
+        return;
+    }
+
+    // accessibility: locked camera modes fully drive the camera (outside cutscenes)
+    if (!gDjuiInMainMenu && c->cutscene == 0 && locked_camera_update(c)) {
         return;
     }
 

@@ -1290,5 +1290,6 @@ void center_rom_hack_camera(void);
 
 void romhack_camera_init_settings(void);
 void romhack_camera_reset_settings(void);
+void update_lakitu(struct Camera *c);
 
 #endif // CAMERA_H

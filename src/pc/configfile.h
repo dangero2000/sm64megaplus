@@ -169,6 +169,7 @@ extern bool         configPlusBetterEnemies;
 extern bool         configPlusBetterBATW;
 extern bool         configPlusBringMipsBack;
 extern bool         configPlusRemoveAnnoyingWarps;
+extern unsigned int configPlusDefaultCamera;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;

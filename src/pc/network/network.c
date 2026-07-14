@@ -33,6 +33,7 @@
 #include "menu/intro_geo.h"
 #include "game/ingame_menu.h"
 #include "game/first_person_cam.h"
+#include "game/locked_camera.h"
 #include "game/envfx_snow.h"
 #include "game/mario.h"
 #include "engine/math_util.h"
@@ -799,6 +800,9 @@ void network_shutdown(bool sendLeaving, bool exiting, bool popup, bool reconnect
     gFirstPersonCamera.centerL = true;
     gFirstPersonCamera.fov = FIRST_PERSON_DEFAULT_FOV;
     vec3f_set(gFirstPersonCamera.offset, 0, 0, 0);
+
+    // accessibility: re-apply the player's default camera behavior
+    locked_camera_apply_default(false);
     first_person_reset();
 
     le_shutdown();
