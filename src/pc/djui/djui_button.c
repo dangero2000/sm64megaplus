@@ -47,6 +47,11 @@ static void djui_button_destroy(struct DjuiBase* base) {
     free(button);
 }
 
+static void djui_button_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiButton* button = (struct DjuiButton*)base;
+    snprintf(buf, bufSize, "%s, button", button->text->message);
+}
+
 struct DjuiButton* djui_button_create(struct DjuiBase* parent, const char* message, enum DjuiButtonStyle style, void (*on_click)(struct DjuiBase*)) {
     struct DjuiButton* button = calloc(1, sizeof(struct DjuiButton));
     struct DjuiBase* base     = &button->base;
@@ -77,6 +82,7 @@ struct DjuiButton* djui_button_create(struct DjuiBase* parent, const char* messa
     djui_interactable_hook_click(base, on_click);
     button->style = style;
     djui_button_update_style(base);
+    base->a11y_describe = djui_button_a11y_describe;
 
     return button;
 }

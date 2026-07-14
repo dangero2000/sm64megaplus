@@ -44,6 +44,13 @@ static void djui_bind_destroy(struct DjuiBase* base) {
     free(bind);
 }
 
+static void djui_bind_button_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiButton* button = (struct DjuiButton*)base;
+    struct DjuiBind* bind = (struct DjuiBind*)base->parent->parent;
+    snprintf(buf, bufSize, "%s, binding %d, %s", bind->text->message,
+             (int)base->tag + 1, button->text->message);
+}
+
 struct DjuiBind* djui_bind_create(struct DjuiBase* parent, const char* message, unsigned int configKey[]) {
     struct DjuiBind* bind = calloc(1, sizeof(struct DjuiBind));
     struct DjuiBase* base     = &bind->base;
@@ -77,6 +84,7 @@ struct DjuiBind* djui_bind_create(struct DjuiBase* parent, const char* message, 
         djui_base_set_size_type(&button->base, DJUI_SVT_RELATIVE, DJUI_SVT_RELATIVE);
         djui_base_set_size(&button->base, 0.33f, 1.0f);
         button->base.tag = i;
+        button->base.a11y_describe = djui_bind_button_a11y_describe;
         djui_interactable_hook_bind(&button->base, djui_bind_button_on_bind);
 
         enum DjuiHAlign hAlign = DJUI_HALIGN_LEFT;

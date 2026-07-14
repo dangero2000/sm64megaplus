@@ -646,6 +646,15 @@ static void djui_inputbox_destroy(struct DjuiBase* base) {
     free(inputbox);
 }
 
+static void djui_inputbox_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiInputbox* ib = (struct DjuiInputbox*)base;
+    if (ib->passwordChar[0]) {
+        snprintf(buf, bufSize, "edit field, hidden");
+    } else {
+        snprintf(buf, bufSize, "edit field, %s", ib->buffer[0] ? ib->buffer : "blank");
+    }
+}
+
 struct DjuiInputbox* djui_inputbox_create(struct DjuiBase* parent, u16 bufferSize) {
     struct DjuiInputbox* inputbox = calloc(1, sizeof(struct DjuiInputbox));
     struct DjuiBase* base         = &inputbox->base;
@@ -667,6 +676,7 @@ struct DjuiInputbox* djui_inputbox_create(struct DjuiBase* parent, u16 bufferSiz
     djui_interactable_hook_text_editing(base, djui_inputbox_on_text_editing);
 
     djui_inputbox_update_style(base);
+    base->a11y_describe = djui_inputbox_a11y_describe;
 
     return inputbox;
 }

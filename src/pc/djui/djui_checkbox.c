@@ -49,6 +49,12 @@ static void djui_checkbox_destroy(struct DjuiBase* base) {
     free(checkbox);
 }
 
+static void djui_checkbox_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiCheckbox* checkbox = (struct DjuiCheckbox*)base;
+    snprintf(buf, bufSize, "%s, checkbox, %s", checkbox->text->message,
+             *checkbox->value ? "checked" : "unchecked");
+}
+
 struct DjuiCheckbox* djui_checkbox_create(struct DjuiBase* parent, const char* message, bool* value, void (*on_value_change)(struct DjuiBase*)) {
     struct DjuiCheckbox* checkbox = calloc(1, sizeof(struct DjuiCheckbox));
     struct DjuiBase* base = &checkbox->base;
@@ -83,6 +89,7 @@ struct DjuiCheckbox* djui_checkbox_create(struct DjuiBase* parent, const char* m
     checkbox->rectValue = rectValue;
 
     base->get_cursor_hover_location = djui_checkbox_get_cursor_hover_location;
+    base->a11y_describe = djui_checkbox_a11y_describe;
 
     djui_checkbox_update_style(base);
     djui_base_set_size_type(base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);

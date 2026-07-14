@@ -99,6 +99,12 @@ static void djui_selectionbox_destroy(struct DjuiBase* base) {
     free(selectionbox);
 }
 
+static void djui_selectionbox_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiSelectionbox* sb = (struct DjuiSelectionbox*)base;
+    const char* choice = (*sb->value < sb->choiceCount) ? sb->choices[*sb->value] : "?";
+    snprintf(buf, bufSize, "%s, %s", sb->text->message, choice);
+}
+
 struct DjuiSelectionbox* djui_selectionbox_create(struct DjuiBase* parent, const char* message, char* choices[], u8 choiceCount, unsigned int* value, void (*on_value_change)(struct DjuiBase*)) {
     struct DjuiSelectionbox* selectionbox = calloc(1, sizeof(struct DjuiSelectionbox));
     struct DjuiBase* base = &selectionbox->base;
@@ -160,6 +166,7 @@ struct DjuiSelectionbox* djui_selectionbox_create(struct DjuiBase* parent, const
     djui_selectionbox_update_style(base);
 
     base->get_cursor_hover_location = djui_selectionbox_get_cursor_hover_location;
+    base->a11y_describe = djui_selectionbox_a11y_describe;
 
     djui_base_set_size_type(base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
     djui_base_set_size(base, 1.0f, 32);

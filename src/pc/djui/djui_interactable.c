@@ -416,6 +416,10 @@ void djui_interactable_update_pad(void) {
 }
 
 void djui_interactable_update(void) {
+    // narrate focus/hover changes from the previous frame (safe across the
+    // early returns below)
+    djui_a11y_update();
+
     // update pad
     djui_interactable_update_pad();
 

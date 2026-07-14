@@ -146,6 +146,12 @@ static void djui_slider_destroy(struct DjuiBase* base) {
     free(slider);
 }
 
+static void djui_slider_a11y_describe(struct DjuiBase* base, char* buf, int bufSize) {
+    struct DjuiSlider* slider = (struct DjuiSlider*)base;
+    snprintf(buf, bufSize, "%s, slider, %u, minimum %u, maximum %u",
+             slider->text->message, *slider->value, slider->min, slider->max);
+}
+
 struct DjuiSlider* djui_slider_create(struct DjuiBase* parent, const char* message, unsigned int* value, unsigned int min, unsigned int max, void (*on_value_change)(struct DjuiBase*)) {
     struct DjuiSlider* slider = calloc(1, sizeof(struct DjuiSlider));
     struct DjuiBase* base     = &slider->base;
@@ -198,6 +204,7 @@ struct DjuiSlider* djui_slider_create(struct DjuiBase* parent, const char* messa
     djui_slider_update_style(base);
 
     base->get_cursor_hover_location = djui_slider_get_cursor_hover_location;
+    base->a11y_describe = djui_slider_a11y_describe;
 
     djui_base_set_size_type(base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
     djui_interactable_hook_value_change(base, on_value_change);

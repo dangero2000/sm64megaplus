@@ -36,6 +36,7 @@
 #include "djui_chat_message.h"
 #include "djui_console.h"
 #include "djui_paginated.h"
+#include "djui_a11y.h"
 
 extern struct DjuiRoot* gDjuiRoot;
 extern struct DjuiText* gDjuiPauseOptions;

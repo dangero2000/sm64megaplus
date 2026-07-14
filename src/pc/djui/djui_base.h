@@ -49,6 +49,7 @@ struct DjuiBase {
     void (*on_render_pre)(struct DjuiBase*, bool*);
     bool (*render)(struct DjuiBase*);
     void (*destroy)(struct DjuiBase*);
+    void (*a11y_describe)(struct DjuiBase*, char* buf, int bufSize);
 };
 
 void djui_base_set_visible(struct DjuiBase* base, bool visible);
