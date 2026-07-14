@@ -21,6 +21,8 @@
 #include "utils/smlua_collision_utils.h"
 #include "game/hardcoded.h"
 #include "include/macros.h"
+#include "pc/accessibility/speech.h"
+#include "pc/configfile.h"
 
 bool smlua_functions_valid_param_count(lua_State* L, int expected) {
     int top = lua_gettop(L);
@@ -1080,6 +1082,40 @@ int smlua_func_return_self(lua_State* L) {
     return 1;
 }
 
+  ////////////
+ // speech //
+////////////
+
+int smlua_func_speech_say(lua_State* L) {
+    if (!smlua_functions_valid_param_range(L, 1, 2)) { return 0; }
+
+    if (lua_type(L, 1) != LUA_TSTRING) {
+        LOG_LUA_LINE("speech_say() called with an invalid type for param 1: %s", luaL_typename(L, 1));
+        return 0;
+    }
+    const char* text = lua_tostring(L, 1);
+    bool interrupt = false;
+    if (lua_gettop(L) >= 2) {
+        interrupt = smlua_to_boolean(L, 2);
+        if (!gSmLuaConvertSuccess) { return 0; }
+    }
+
+    speech_say(text, interrupt);
+    return 0;
+}
+
+int smlua_func_speech_stop(lua_State* L) {
+    if (!smlua_functions_valid_param_count(L, 0)) { return 0; }
+    speech_stop();
+    return 0;
+}
+
+int smlua_func_speech_enabled(lua_State* L) {
+    if (!smlua_functions_valid_param_count(L, 0)) { return 0; }
+    lua_pushboolean(L, configBlindAccess);
+    return 1;
+}
+
   //////////
  // bind //
 //////////
@@ -1090,6 +1126,9 @@ void smlua_bind_functions(void) {
     // misc
     smlua_bind_function(L, "table_copy", smlua_func_table_copy);
     smlua_bind_function(L, "table_deepcopy", smlua_func_table_deepcopy);
+    smlua_bind_function(L, "speech_say", smlua_func_speech_say);
+    smlua_bind_function(L, "speech_stop", smlua_func_speech_stop);
+    smlua_bind_function(L, "speech_enabled", smlua_func_speech_enabled);
     smlua_bind_function(L, "init_mario_after_warp", smlua_func_init_mario_after_warp);
     smlua_bind_function(L, "network_init_object", smlua_func_network_init_object);
     smlua_bind_function(L, "network_send_object", smlua_func_network_send_object);
