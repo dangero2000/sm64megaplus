@@ -94,6 +94,8 @@ struct ServerSettings {
     u8 nametags;
     u8 maxPlayers;
     u8 pauseAnywhere;
+    // Plus gameplay options
+    u8 disableFallDamage;
 };
 
 struct NametagsSettings {

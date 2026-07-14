@@ -119,13 +119,17 @@ s32 check_fall_damage(struct MarioState *m, u32 hardFallAction) {
     if (m->action != ACT_TWIRLING && m->floor && m->floor->type != SURFACE_BURNING) {
         if (m->vel[1] < -55.0f) {
             if (fallHeight > 3000.0f) {
-                m->hurtCounter += (m->flags & MARIO_CAP_ON_HEAD) ? 16 : 24;
+                if (!gServerSettings.disableFallDamage) {
+                    m->hurtCounter += (m->flags & MARIO_CAP_ON_HEAD) ? 16 : 24;
+                }
                 queue_rumble_data_mario(m, 5, 80);
                 if (m->playerIndex == 0) { set_camera_shake_from_hit(SHAKE_FALL_DAMAGE); }
                 play_character_sound(m, CHAR_SOUND_ATTACKED);
                 return drop_and_set_mario_action(m, hardFallAction, 4);
             } else if (fallHeight > damageHeight && !mario_floor_is_slippery(m)) {
-                m->hurtCounter += (m->flags & MARIO_CAP_ON_HEAD) ? 8 : 12;
+                if (!gServerSettings.disableFallDamage) {
+                    m->hurtCounter += (m->flags & MARIO_CAP_ON_HEAD) ? 8 : 12;
+                }
                 m->squishTimer = 30;
 
                 queue_rumble_data_mario(m, 5, 80);

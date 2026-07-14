@@ -156,6 +156,7 @@ extern unsigned int configNetworkSystem;
 extern unsigned int configPlayerInteraction;
 extern unsigned int configPlayerKnockbackStrength;
 extern unsigned int configStayInLevelAfterStar;
+extern bool         configPlusDisableFallDamage;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;

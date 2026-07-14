@@ -10,6 +10,8 @@ void djui_panel_gameplay_create(struct DjuiBase* caller) {
     struct DjuiThreePanel* panel = djui_panel_menu_create("Plus Gameplay", false);
     struct DjuiBase* body = djui_three_panel_get_body(panel);
     {
+        djui_checkbox_create(body, "Disable fall damage", &configPlusDisableFallDamage, NULL);
+
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
     }
     djui_panel_add(caller, panel, NULL);
