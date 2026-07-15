@@ -182,7 +182,7 @@ extern bool         configPlusCueRedCoins;
 extern bool         configPlusCueYellowCoins;
 extern bool         configPlusCueWater;
 extern bool         configPlusCueWalls;
-extern bool         configPlusCueStairs;
+extern bool         configPlusCueOpenings;
 extern unsigned int configPlusCueVolumePct;
 extern bool         configPlusCameraFollowSteering;
 extern bool         configNametags;

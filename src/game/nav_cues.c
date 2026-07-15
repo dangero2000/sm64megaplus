@@ -127,37 +127,59 @@ static void nav_cues_paintings(void) {
 // detected by probing the floor ahead of Mario's facing for the signature of
 // a staircase: successive small rises. While facing stairs, a low ding rings
 // from them.
-static void nav_cues_stairs(void) {
-    if (!configPlusCueStairs) { return; }
+// Is there a wall within reach to the side of Mario, in the given direction?
+static bool nav_cue_side_blocked(struct MarioState *m, s16 sideYaw, f32 probeDist) {
+    Vec3f orig = { m->pos[0], m->pos[1] + 60.0f, m->pos[2] };
+    Vec3f dir = { sins(sideYaw) * probeDist, 0.0f, coss(sideYaw) * probeDist };
+    struct Surface *hit = NULL;
+    Vec3f hitPos;
+    find_surface_on_ray(orig, dir, &hit, hitPos, 3.0f);
+    return hit != NULL;
+}
+
+// As Mario walks along a wall and it ends (a turn/opening appears), a short
+// high whoosh plays once on that side. This is the audible equivalent of
+// seeing a gap open up beside you.
+static void nav_cues_openings(void) {
+    static s32 sLeftBlockedFrames = 0;
+    static s32 sRightBlockedFrames = 0;
+    if (!configPlusCueOpenings) { sLeftBlockedFrames = sRightBlockedFrames = 0; return; }
+
     struct MarioState *m = &gMarioStates[0];
-    if (!(m->action & ACT_FLAG_STATIONARY) && !(m->action & ACT_FLAG_MOVING)) { return; }
-    if (gGlobalTimer % 30 != 0) { return; }
+    const f32 probeDist = 250.0f; // ~2.5m: a wall this close to the side counts
 
-    struct Surface *floor = NULL;
-    f32 prevHeight = m->floorHeight;
-    f32 totalRise = 0.0f;
-    s32 risingSteps = 0;
-    Vec3f probe = { 0, 0, 0 };
+    s16 leftYaw  = m->faceAngle[1] + 0x4000;
+    s16 rightYaw = m->faceAngle[1] - 0x4000;
+    bool leftBlocked  = nav_cue_side_blocked(m, leftYaw, probeDist);
+    bool rightBlocked = nav_cue_side_blocked(m, rightYaw, probeDist);
 
-    for (s32 i = 1; i <= 3; i++) {
-        f32 px = m->pos[0] + sins(m->faceAngle[1]) * (150.0f * i);
-        f32 pz = m->pos[2] + coss(m->faceAngle[1]) * (150.0f * i);
-        f32 h = find_floor(px, m->pos[1] + 300.0f, pz, &floor);
-        if (floor == NULL) { break; }
-        f32 rise = h - prevHeight;
-        // one stair step: a small rise, not a ramp reading (~flat floor) and
-        // not a wall-sized jump
-        if (rise < 15.0f || rise > 120.0f || floor->normal.y < 0.95f) { break; }
-        totalRise += rise;
-        risingSteps++;
-        prevHeight = h;
-        vec3f_set(probe, px, h, pz);
+    // only announce openings while actually walking forward past them
+    bool moving = (m->action & ACT_FLAG_MOVING) && m->forwardVel > 4.0f;
+
+    // left side
+    if (leftBlocked) {
+        sLeftBlockedFrames++;
+    } else {
+        bool wasWall = sLeftBlockedFrames >= 6; // debounce: a real wall, not a blip
+        sLeftBlockedFrames = 0;
+        if (wasWall && moving) {
+            Vec3f pos = { m->pos[0] + sins(leftYaw) * probeDist, m->pos[1] + 80.0f,
+                          m->pos[2] + coss(leftYaw) * probeDist };
+            play_sound_with_freq_scale(SOUND_ENV_WATERFALL2, nav_cue_alloc_pos(pos), 2.0f);
+        }
     }
 
-    if (risingSteps >= 2 && totalRise > 40.0f) {
-        // coin sample pitched down ~an octave: warms the bright metallic ding
-        // into a rounder, marimba-ish mallet tone (tunable by ear)
-        play_sound_with_freq_scale(SOUND_GENERAL_COIN, nav_cue_alloc_pos(probe), 0.55f);
+    // right side
+    if (rightBlocked) {
+        sRightBlockedFrames++;
+    } else {
+        bool wasWall = sRightBlockedFrames >= 6;
+        sRightBlockedFrames = 0;
+        if (wasWall && moving) {
+            Vec3f pos = { m->pos[0] + sins(rightYaw) * probeDist, m->pos[1] + 80.0f,
+                          m->pos[2] + coss(rightYaw) * probeDist };
+            play_sound_with_freq_scale(SOUND_ENV_WATERFALL2, nav_cue_alloc_pos(pos), 2.0f);
+        }
     }
 }
 
@@ -223,7 +245,7 @@ void nav_cues_update(void) {
     nav_cues_paintings();
     nav_cues_water();
     nav_cues_wall();
-    nav_cues_stairs();
+    nav_cues_openings();
 
     for (u32 t = 0; t < sizeof(sNavCueTypes) / sizeof(sNavCueTypes[0]); t++) {
         struct NavCueType *type = &sNavCueTypes[t];
