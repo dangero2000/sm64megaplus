@@ -101,11 +101,11 @@ static struct NavCueType sNavCueTypes[] = {
     // locked vs unlocked is audible at a distance
     { &configPlusCueDoors,       { bhvDoor, bhvDoorWarp, NULL },    SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 0,  1.0f },
     { &configPlusCueDoors,       { bhvStarDoor, NULL, NULL },       SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 5,  0.5f },
-    // stars pulse their jingle an octave up at double speed: a short chirp
-    // instead of the full musical phrase
-    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL }, SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20, 2.0f },
+    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL }, SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20, 1.0f },
     { &configPlusCueRedCoins,    { bhvRedCoin, NULL, NULL },        SOUND_GENERAL_RED_COIN,      2500.0f, 60, 40, 1.0f },
-    { &configPlusCueYellowCoins, { bhvYellowCoin, NULL, NULL },     SOUND_GENERAL_COIN,          1000.0f, 90, 10, 1.0f },
+    // yellow coins pulse the coin sound an octave up at double speed: just
+    // the high note repeating instead of the full jingle
+    { &configPlusCueYellowCoins, { bhvYellowCoin, NULL, NULL },     SOUND_GENERAL_COIN,          1000.0f, 90, 10, 2.0f },
 };
 
 static void nav_cues_paintings(void) {
