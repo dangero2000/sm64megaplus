@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "locked_camera.h"
+#include "sm64.h"
 #include "camera.h"
 #include "first_person_cam.h"
 #include "bettercamera.h"
@@ -12,6 +13,19 @@
 // the world direction that pressing forward moves you toward, for the
 // world-locked modes; snapped in 90 degree steps by the camera keys
 static s16 sLockedYaw = 0;
+
+// true while the camera is temporarily following Mario's heading through a
+// steering state (swimming, flying, shell riding)
+static bool sFollowingSteering = false;
+
+// steering states rotate Mario directly with the stick, so a world-locked
+// camera would leave the player's ears disagreeing with their heading
+static bool locked_camera_in_steering_state(struct MarioState *m) {
+    if (m->action & ACT_FLAG_SWIMMING) { return true; }
+    if (m->action == ACT_FLYING) { return true; }
+    if (m->action & ACT_FLAG_RIDING_SHELL) { return true; }
+    return false;
+}
 
 static const char* locked_camera_compass_name(s16 yaw) {
     // 0 = north by convention; announce the nearest cardinal
@@ -55,24 +69,39 @@ bool locked_camera_update(struct Camera *c) {
             c->yaw = c->nextYaw = yaw + 0x8000;
             break;
         }
-        case PLUS_CAM_OVERHEAD: {
-            locked_camera_handle_snap_keys();
-            // slight offset opposite the movement direction avoids looking
-            // straight down (which would make yaw undefined)
-            c->pos[0] = marioPos[0] - sins(sLockedYaw) * 250.0f;
-            c->pos[2] = marioPos[2] - coss(sLockedYaw) * 250.0f;
-            c->pos[1] = marioPos[1] + 1300.0f;
-            vec3f_set(c->focus, marioPos[0], marioPos[1] + 100.0f, marioPos[2]);
-            c->yaw = c->nextYaw = sLockedYaw + 0x8000;
-            break;
-        }
+        case PLUS_CAM_OVERHEAD:
         case PLUS_CAM_NORTH_LOCK: {
             locked_camera_handle_snap_keys();
-            c->pos[0] = marioPos[0] - sins(sLockedYaw) * 900.0f;
-            c->pos[2] = marioPos[2] - coss(sLockedYaw) * 900.0f;
-            c->pos[1] = marioPos[1] + 400.0f;
-            vec3f_set(c->focus, marioPos[0], marioPos[1] + 150.0f, marioPos[2]);
-            c->yaw = c->nextYaw = sLockedYaw + 0x8000;
+
+            // in steering states the camera follows Mario's heading so the
+            // ears agree with the direction of travel; the compass lock is
+            // restored (and announced) as soon as the steering state ends
+            s16 yaw = sLockedYaw;
+            bool steering = configPlusCameraFollowSteering && locked_camera_in_steering_state(m);
+            if (steering) {
+                yaw = m->faceAngle[1];
+                sFollowingSteering = true;
+            } else if (sFollowingSteering) {
+                sFollowingSteering = false;
+                char spoken[64];
+                snprintf(spoken, sizeof(spoken), "camera facing %s", locked_camera_compass_name(sLockedYaw));
+                speech_say(spoken, true);
+            }
+
+            if (configPlusDefaultCamera == PLUS_CAM_OVERHEAD) {
+                // slight offset opposite the movement direction avoids looking
+                // straight down (which would make yaw undefined)
+                c->pos[0] = marioPos[0] - sins(yaw) * 250.0f;
+                c->pos[2] = marioPos[2] - coss(yaw) * 250.0f;
+                c->pos[1] = marioPos[1] + 1300.0f;
+                vec3f_set(c->focus, marioPos[0], marioPos[1] + 100.0f, marioPos[2]);
+            } else {
+                c->pos[0] = marioPos[0] - sins(yaw) * 900.0f;
+                c->pos[2] = marioPos[2] - coss(yaw) * 900.0f;
+                c->pos[1] = marioPos[1] + 400.0f;
+                vec3f_set(c->focus, marioPos[0], marioPos[1] + 150.0f, marioPos[2]);
+            }
+            c->yaw = c->nextYaw = yaw + 0x8000;
             break;
         }
         default:

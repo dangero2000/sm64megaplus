@@ -235,6 +235,7 @@ bool         configPlusCueRedCoins                = true;
 bool         configPlusCueYellowCoins             = false;
 bool         configPlusCueWater                   = true;
 unsigned int configPlusCueVolumePct               = 50;
+bool         configPlusCameraFollowSteering       = true;
 bool         configNametags                       = true;
 bool         configModDevMode                     = false;
 unsigned int configBouncyLevelBounds              = 0;
@@ -425,6 +426,7 @@ static const struct ConfigOption options[] = {
     {.name = "plus_cue_yellow_coins",          .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueYellowCoins},
     {.name = "plus_cue_water",                 .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueWater},
     {.name = "plus_cue_volume_pct",            .type = CONFIG_TYPE_UINT,   .uintValue   = &configPlusCueVolumePct},
+    {.name = "plus_camera_follow_steering",    .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCameraFollowSteering},
     {.name = "coop_nametags",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configNametags},
     {.name = "coop_mod_dev_mode",              .type = CONFIG_TYPE_BOOL,   .boolValue   = &configModDevMode},
     {.name = "coop_bouncy_bounds",             .type = CONFIG_TYPE_UINT,   .uintValue   = &configBouncyLevelBounds},
