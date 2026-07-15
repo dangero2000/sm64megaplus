@@ -227,6 +227,13 @@ bool         configPlusRemoveAnnoyingWarps        = false;
 unsigned int configPlusDefaultCamera              = 0;
 bool         configPlusEnhancedAudioPan           = false;
 unsigned int configPlusSoundReachPct              = 100;
+bool         configPlusNavCues                    = false;
+bool         configPlusCueDoors                   = true;
+bool         configPlusCuePaintings               = true;
+bool         configPlusCueStars                   = true;
+bool         configPlusCueRedCoins                = true;
+bool         configPlusCueYellowCoins             = false;
+bool         configPlusCueWater                   = true;
 bool         configNametags                       = true;
 bool         configModDevMode                     = false;
 unsigned int configBouncyLevelBounds              = 0;
@@ -409,6 +416,13 @@ static const struct ConfigOption options[] = {
     {.name = "plus_default_camera",            .type = CONFIG_TYPE_UINT,   .uintValue   = &configPlusDefaultCamera},
     {.name = "plus_enhanced_audio_pan",        .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusEnhancedAudioPan},
     {.name = "plus_sound_reach_pct",           .type = CONFIG_TYPE_UINT,   .uintValue   = &configPlusSoundReachPct},
+    {.name = "plus_nav_cues",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusNavCues},
+    {.name = "plus_cue_doors",                 .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueDoors},
+    {.name = "plus_cue_paintings",             .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCuePaintings},
+    {.name = "plus_cue_stars",                 .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueStars},
+    {.name = "plus_cue_red_coins",             .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueRedCoins},
+    {.name = "plus_cue_yellow_coins",          .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueYellowCoins},
+    {.name = "plus_cue_water",                 .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusCueWater},
     {.name = "coop_nametags",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configNametags},
     {.name = "coop_mod_dev_mode",              .type = CONFIG_TYPE_BOOL,   .boolValue   = &configModDevMode},
     {.name = "coop_bouncy_bounds",             .type = CONFIG_TYPE_UINT,   .uintValue   = &configBouncyLevelBounds},

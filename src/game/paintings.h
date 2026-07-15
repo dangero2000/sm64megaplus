@@ -175,6 +175,9 @@ struct PaintingMeshVertex {
     /*0x06*/ s8 norm[3];
 };
 
+// NULL-terminated list of the current level's paintings, or NULL if none
+struct Painting **get_active_painting_group(void);
+
 extern s16 gPaintingMarioFloorType;
 extern f32 gPaintingMarioXPos;
 extern f32 gPaintingMarioYPos;

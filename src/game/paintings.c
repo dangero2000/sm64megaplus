@@ -193,6 +193,15 @@ struct Painting **sPaintingGroups[] = {
     sTtmPaintings,
 };
 
+struct Painting **get_active_painting_group(void) {
+    switch (gCurrLevelNum) {
+        case LEVEL_HMC:    return sHmcPaintings;
+        case LEVEL_CASTLE: return sInsideCastlePaintings;
+        case LEVEL_TTM:    return sTtmPaintings;
+        default:           return NULL;
+    }
+}
+
 s16 gPaintingUpdateCounter = 1;
 s16 gLastPaintingUpdateCounter = 0;
 

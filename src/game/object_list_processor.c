@@ -22,6 +22,7 @@
 #include "rendering_graph_node.h"
 #include "spawn_object.h"
 #include "first_person_cam.h"
+#include "nav_cues.h"
 #include "engine/math_util.h"
 #include "pc/network/network.h"
 #include "pc/lua/smlua.h"
@@ -276,6 +277,7 @@ void bhv_mario_update(void) {
     gCurrentObject->oMarioParticleFlags = particleFlags;
 
     if (stateIndex == 0) { first_person_update(); }
+    if (stateIndex == 0) { nav_cues_update(); }
 
     // Mario code updates MarioState's versions of position etc, so we need
     // to sync it with the Mario object
