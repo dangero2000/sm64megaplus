@@ -1267,6 +1267,22 @@ f32 get_sound_pan(f32 x, f32 z) {
 }
 
 /**
+ * Accessibility: per-sound audible reach — big sources carry farther than
+ * small ones at the same distance. Returned as a multiplier on the level's
+ * normal acoustic reach. Grown case-by-case from playtesting reports.
+ */
+static f32 get_sound_reach_scale(u8 bank, u8 soundIndex) {
+    u32 id = sSoundBanks[bank][soundIndex].soundBits & SOUNDARGS_MASK_SOUNDID;
+    if (bank == SOUND_BANK_ENV) {
+        if (id == (SOUND_ENV_WATERFALL1 & SOUNDARGS_MASK_SOUNDID)
+         || id == (SOUND_ENV_WATERFALL2 & SOUNDARGS_MASK_SOUNDID)) {
+            return 2.0f; // a waterfall is audible much farther than a footstep
+        }
+    }
+    return 1.0f;
+}
+
+/**
  * Called from threads: thread4_sound, thread5_game_loop (EU only)
  */
 static f32 get_sound_volume(u8 bank, u8 soundIndex, f32 volumeRange) {
@@ -1300,8 +1316,10 @@ static f32 get_sound_volume(u8 bank, u8 soundIndex, f32 volumeRange) {
             // accessibility: with fade-out enabled, the silence radius is tunable
             if (configFadeoutDistantSounds && configPlusSoundReachPct != 100 && configPlusSoundReachPct > 0) {
                 maxSoundDistance = maxSoundDistance * configPlusSoundReachPct / 100;
-                if (maxSoundDistance > AUDIO_MAX_DISTANCE - 1) { maxSoundDistance = AUDIO_MAX_DISTANCE - 1; }
             }
+            // accessibility: big sound sources carry farther
+            maxSoundDistance *= get_sound_reach_scale(bank, soundIndex);
+            if (maxSoundDistance > AUDIO_MAX_DISTANCE - 1) { maxSoundDistance = AUDIO_MAX_DISTANCE - 1; }
             if (maxSoundDistance < sSoundBanks[bank][soundIndex].distance) {
                 intensity = ((AUDIO_MAX_DISTANCE - sSoundBanks[bank][soundIndex].distance)
                              / (AUDIO_MAX_DISTANCE - maxSoundDistance))
