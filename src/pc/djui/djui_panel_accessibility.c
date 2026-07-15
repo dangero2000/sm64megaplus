@@ -19,6 +19,7 @@ void djui_panel_accessibility_create(struct DjuiBase* caller) {
         djui_checkbox_create(body, "Yellow coin cues", &configPlusCueYellowCoins, NULL);
         djui_checkbox_create(body, "Water edge cues", &configPlusCueWater, NULL);
         djui_checkbox_create(body, "Wall contact cues", &configPlusCueWalls, NULL);
+        djui_checkbox_create(body, "Stair cues", &configPlusCueStairs, NULL);
         djui_checkbox_create(body, "Camera follows steering in water", &configPlusCameraFollowSteering, NULL);
 
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);

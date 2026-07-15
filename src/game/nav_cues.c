@@ -123,6 +123,42 @@ static void nav_cues_paintings(void) {
     }
 }
 
+// there is no "stairs" object or surface type in the engine, so stairs are
+// detected by probing the floor ahead of Mario's facing for the signature of
+// a staircase: successive small rises. While facing stairs, a low ding rings
+// from them.
+static void nav_cues_stairs(void) {
+    if (!configPlusCueStairs) { return; }
+    struct MarioState *m = &gMarioStates[0];
+    if (!(m->action & ACT_FLAG_STATIONARY) && !(m->action & ACT_FLAG_MOVING)) { return; }
+    if (gGlobalTimer % 30 != 0) { return; }
+
+    struct Surface *floor = NULL;
+    f32 prevHeight = m->floorHeight;
+    f32 totalRise = 0.0f;
+    s32 risingSteps = 0;
+    Vec3f probe = { 0, 0, 0 };
+
+    for (s32 i = 1; i <= 3; i++) {
+        f32 px = m->pos[0] + sins(m->faceAngle[1]) * (150.0f * i);
+        f32 pz = m->pos[2] + coss(m->faceAngle[1]) * (150.0f * i);
+        f32 h = find_floor(px, m->pos[1] + 300.0f, pz, &floor);
+        if (floor == NULL) { break; }
+        f32 rise = h - prevHeight;
+        // one stair step: a small rise, not a ramp reading (~flat floor) and
+        // not a wall-sized jump
+        if (rise < 15.0f || rise > 120.0f || floor->normal.y < 0.95f) { break; }
+        totalRise += rise;
+        risingSteps++;
+        prevHeight = h;
+        vec3f_set(probe, px, h, pz);
+    }
+
+    if (risingSteps >= 2 && totalRise > 40.0f) {
+        play_sound_with_freq_scale(SOUND_GENERAL_COIN, nav_cue_alloc_pos(probe), 0.7f);
+    }
+}
+
 // pushing forward into a wall without making progress bumps softly from the
 // wall's direction, so "blocked" is audible instead of silent
 static void nav_cues_wall(void) {
@@ -185,6 +221,7 @@ void nav_cues_update(void) {
     nav_cues_paintings();
     nav_cues_water();
     nav_cues_wall();
+    nav_cues_stairs();
 
     for (u32 t = 0; t < sizeof(sNavCueTypes) / sizeof(sNavCueTypes[0]); t++) {
         struct NavCueType *type = &sNavCueTypes[t];
