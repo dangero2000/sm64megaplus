@@ -1297,6 +1297,11 @@ static f32 get_sound_volume(u8 bank, u8 soundIndex, f32 volumeRange) {
             intensity = 0.0f;
         } else {
             maxSoundDistance = get_level_acoustic_reaches(gCurrLevelNum) / div;
+            // accessibility: with fade-out enabled, the silence radius is tunable
+            if (configFadeoutDistantSounds && configPlusSoundReachPct != 100 && configPlusSoundReachPct > 0) {
+                maxSoundDistance = maxSoundDistance * configPlusSoundReachPct / 100;
+                if (maxSoundDistance > AUDIO_MAX_DISTANCE - 1) { maxSoundDistance = AUDIO_MAX_DISTANCE - 1; }
+            }
             if (maxSoundDistance < sSoundBanks[bank][soundIndex].distance) {
                 intensity = ((AUDIO_MAX_DISTANCE - sSoundBanks[bank][soundIndex].distance)
                              / (AUDIO_MAX_DISTANCE - maxSoundDistance))

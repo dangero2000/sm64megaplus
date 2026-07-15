@@ -171,6 +171,7 @@ extern bool         configPlusBringMipsBack;
 extern bool         configPlusRemoveAnnoyingWarps;
 extern unsigned int configPlusDefaultCamera;
 extern bool         configPlusEnhancedAudioPan;
+extern unsigned int configPlusSoundReachPct;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;

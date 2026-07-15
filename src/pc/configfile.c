@@ -226,6 +226,7 @@ bool         configPlusBringMipsBack              = false;
 bool         configPlusRemoveAnnoyingWarps        = false;
 unsigned int configPlusDefaultCamera              = 0;
 bool         configPlusEnhancedAudioPan           = false;
+unsigned int configPlusSoundReachPct              = 100;
 bool         configNametags                       = true;
 bool         configModDevMode                     = false;
 unsigned int configBouncyLevelBounds              = 0;
@@ -407,6 +408,7 @@ static const struct ConfigOption options[] = {
     {.name = "plus_remove_annoying_warps",     .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusRemoveAnnoyingWarps},
     {.name = "plus_default_camera",            .type = CONFIG_TYPE_UINT,   .uintValue   = &configPlusDefaultCamera},
     {.name = "plus_enhanced_audio_pan",        .type = CONFIG_TYPE_BOOL,   .boolValue   = &configPlusEnhancedAudioPan},
+    {.name = "plus_sound_reach_pct",           .type = CONFIG_TYPE_UINT,   .uintValue   = &configPlusSoundReachPct},
     {.name = "coop_nametags",                  .type = CONFIG_TYPE_BOOL,   .boolValue   = &configNametags},
     {.name = "coop_mod_dev_mode",              .type = CONFIG_TYPE_BOOL,   .boolValue   = &configModDevMode},
     {.name = "coop_bouncy_bounds",             .type = CONFIG_TYPE_UINT,   .uintValue   = &configBouncyLevelBounds},
