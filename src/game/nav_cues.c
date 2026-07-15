@@ -123,6 +123,26 @@ static void nav_cues_paintings(void) {
     }
 }
 
+// pushing forward into a wall without making progress bumps softly from the
+// wall's direction, so "blocked" is audible instead of silent
+static void nav_cues_wall(void) {
+    if (!configPlusCueWalls) { return; }
+    struct MarioState *m = &gMarioStates[0];
+
+    if (m->wall == NULL) { return; }
+    if (!(m->input & INPUT_NONZERO_ANALOG)) { return; }
+    if (!(m->action & ACT_FLAG_MOVING)) { return; }
+    if (m->forwardVel > 4.0f || m->forwardVel < -4.0f) { return; }
+    if (gGlobalTimer % 20 != 0) { return; }
+
+    Vec3f wallPos = {
+        m->pos[0] + sins(m->faceAngle[1]) * 100.0f,
+        m->pos[1] + 80.0f,
+        m->pos[2] + coss(m->faceAngle[1]) * 100.0f,
+    };
+    play_sound(SOUND_ACTION_BONK, nav_cue_alloc_pos(wallPos));
+}
+
 static void nav_cues_water(void) {
     if (!configPlusCueWater) { return; }
     struct MarioState *m = &gMarioStates[0];
@@ -164,6 +184,7 @@ void nav_cues_update(void) {
 
     nav_cues_paintings();
     nav_cues_water();
+    nav_cues_wall();
 
     for (u32 t = 0; t < sizeof(sNavCueTypes) / sizeof(sNavCueTypes[0]); t++) {
         struct NavCueType *type = &sNavCueTypes[t];
