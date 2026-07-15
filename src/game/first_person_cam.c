@@ -64,8 +64,9 @@ static void first_person_camera_update(void) {
     f32 sensX = 0.3f * camera_config_get_x_sensitivity();
     f32 sensY = 0.4f * camera_config_get_y_sensitivity();
 
-    if (mouse_relative_enabled) {
-        // hack: make c buttons work for moving the camera
+    {
+        // c buttons / camera keys always work for looking, with or without
+        // mouse look (keyboard-only players previously could not turn at all)
         s16 extStickX = m->controller->extStickX;
         s16 extStickY = m->controller->extStickY;
         if (extStickX == 0) {
@@ -74,10 +75,12 @@ static void first_person_camera_update(void) {
         if (extStickY == 0) {
             extStickY = (clamp(m->controller->buttonDown & U_CBUTTONS, 0, 1) - clamp(m->controller->buttonDown & D_CBUTTONS, 0, 1)) * 24;
         }
+        f32 mouseX = mouse_relative_enabled ? mouse_x : 0;
+        f32 mouseY = mouse_relative_enabled ? mouse_y : 0;
 
         // update pitch
         if (!gFirstPersonCamera.forcePitch) {
-            gFirstPersonCamera.pitch -= sensY * (extStickY - 1.5f * mouse_y);
+            gFirstPersonCamera.pitch -= sensY * (extStickY - 1.5f * mouseY);
             gFirstPersonCamera.pitch = clamp(gFirstPersonCamera.pitch, -0x3F00, 0x3F00);
         }
 
@@ -86,7 +89,7 @@ static void first_person_camera_update(void) {
             if (m->controller->buttonDown & L_TRIG && gFirstPersonCamera.centerL) {
                 gFirstPersonCamera.yaw = m->faceAngle[1] + 0x8000;
             } else {
-                gFirstPersonCamera.yaw += sensX * (extStickX - 1.5f * mouse_x);
+                gFirstPersonCamera.yaw += sensX * (extStickX - 1.5f * mouseX);
             }
         }
     }
