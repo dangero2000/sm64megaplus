@@ -58,6 +58,26 @@ static f32 *nav_cue_alloc_pos(Vec3f worldPos) {
     return slot;
 }
 
+// A cue you cannot walk toward in a straight line should not be heard as if
+// you could: suppress pulses whose path from Mario's ears is blocked by
+// geometry. Hits within arm's reach of the emitter (its own wall or frame)
+// do not count as blockage.
+static bool nav_cue_occluded(Vec3f worldPos) {
+    struct MarioState *m = &gMarioStates[0];
+    Vec3f orig = { m->pos[0], m->pos[1] + 120.0f, m->pos[2] };
+    Vec3f dir = { worldPos[0] - orig[0], worldPos[1] - orig[1], worldPos[2] - orig[2] };
+    struct Surface *hit = NULL;
+    Vec3f hitPos;
+
+    find_surface_on_ray(orig, dir, &hit, hitPos, 3.0f);
+    if (hit == NULL) { return false; }
+
+    f32 dx = hitPos[0] - worldPos[0];
+    f32 dy = hitPos[1] - worldPos[1];
+    f32 dz = hitPos[2] - worldPos[2];
+    return (dx * dx + dy * dy + dz * dz) > 150.0f * 150.0f;
+}
+
 static f32 nav_cue_dist_sq(Vec3f worldPos) {
     struct MarioState *m = &gMarioStates[0];
     f32 dx = worldPos[0] - m->pos[0];
@@ -81,7 +101,9 @@ static struct NavCueType sNavCueTypes[] = {
     // locked vs unlocked is audible at a distance
     { &configPlusCueDoors,       { bhvDoor, bhvDoorWarp, NULL },    SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 0,  1.0f },
     { &configPlusCueDoors,       { bhvStarDoor, NULL, NULL },       SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 5,  0.5f },
-    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL }, SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20, 1.0f },
+    // stars pulse their jingle an octave up at double speed: a short chirp
+    // instead of the full musical phrase
+    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL }, SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20, 2.0f },
     { &configPlusCueRedCoins,    { bhvRedCoin, NULL, NULL },        SOUND_GENERAL_RED_COIN,      2500.0f, 60, 40, 1.0f },
     { &configPlusCueYellowCoins, { bhvYellowCoin, NULL, NULL },     SOUND_GENERAL_COIN,          1000.0f, 90, 10, 1.0f },
 };
@@ -96,6 +118,7 @@ static void nav_cues_paintings(void) {
         struct Painting *painting = segmented_to_virtual(group[i]);
         Vec3f pos = { painting->posX, painting->posY, painting->posZ };
         if (nav_cue_dist_sq(pos) > 5000.0f * 5000.0f) { continue; }
+        if (nav_cue_occluded(pos)) { continue; }
         play_sound(SOUND_GENERAL_PAINTING_EJECT, nav_cue_alloc_pos(pos));
     }
 }
@@ -161,6 +184,7 @@ void nav_cues_update(void) {
 
             Vec3f worldPos = { o->oPosX, o->oPosY, o->oPosZ };
             if (nav_cue_dist_sq(worldPos) > type->reach * type->reach) { continue; }
+            if (nav_cue_occluded(worldPos)) { continue; }
 
             if (type->freqScale != 1.0f) {
                 play_sound_with_freq_scale(type->sound, nav_cue_alloc_pos(worldPos), type->freqScale);
