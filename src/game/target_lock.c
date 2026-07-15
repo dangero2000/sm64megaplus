@@ -15,7 +15,7 @@
 #include "pc/configfile.h"
 #include "pc/accessibility/speech.h"
 
-enum TargetKind { TARGET_NONE, TARGET_OBJECT, TARGET_PAINTING };
+enum TargetKind { TARGET_NONE, TARGET_OBJECT, TARGET_PAINTING, TARGET_NORTH };
 
 struct LockTarget {
     u8 kind;
@@ -126,9 +126,20 @@ static void target_gather_candidates(void) {
         }
         sCandidates[j + 1] = key;
     }
+
+    // "north lock" is always the last entry, so there is always a way to
+    // simply travel and get closer to out-of-range targets
+    if (sCandidateCount < TARGET_MAX_CANDIDATES) {
+        sCandidates[sCandidateCount++] =
+            (struct TargetCandidate){ TARGET_NORTH, NULL, NULL, "north lock", 0.0f };
+    }
 }
 
 static void target_announce_current(const char *prefix) {
+    if (sTarget.kind == TARGET_NORTH) {
+        speech_say("north lock", true);
+        return;
+    }
     Vec3f pos;
     if (!target_get_world_pos(&sTarget, pos)) {
         speech_say("no target", true);
@@ -151,10 +162,6 @@ static void target_set_from_candidate(struct TargetCandidate *c, const char *pre
 
 static void target_cycle(s32 dir) {
     target_gather_candidates();
-    if (sCandidateCount == 0) {
-        speech_say("no targets nearby", true);
-        return;
-    }
 
     s32 current = -1;
     for (s32 i = 0; i < sCandidateCount; i++) {
@@ -209,7 +216,7 @@ void target_lock_frame(void) {
     else if (m->controller->buttonPressed & R_CBUTTONS) { target_cycle(1); }
 
     Vec3f pos;
-    if (sTarget.kind != TARGET_NONE) {
+    if (sTarget.kind != TARGET_NONE && sTarget.kind != TARGET_NORTH) {
         if (!target_get_world_pos(&sTarget, pos)) {
             sTarget.kind = TARGET_NONE;
             speech_say("target gone", true);
@@ -221,6 +228,10 @@ void target_lock_frame(void) {
 }
 
 s16 target_lock_camera_yaw(struct MarioState *m, u8 *hasTarget) {
+    if (sTarget.kind == TARGET_NORTH) {
+        *hasTarget = TRUE;
+        return 0; // world north
+    }
     Vec3f pos;
     if (target_get_world_pos(&sTarget, pos)) {
         f32 dx = pos[0] - m->pos[0];
