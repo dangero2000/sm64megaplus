@@ -15,26 +15,39 @@
 #include "pc/djui/djui.h"
 
 // Cue sounds are discrete and short; the sound system keeps POINTERS to the
-// source position until playback ends, so each emission gets a slot from this
-// round-robin pool of camera-space vectors.
+// source position until playback ends. Each emission takes a slot holding the
+// WORLD position, and every frame all slots' camera-space vectors are
+// recomputed — so a playing cue keeps tracking the listener in real time
+// instead of freezing where it was emitted.
 #define NAV_CUE_POS_SLOTS 32
+static Vec3f sCueWorld[NAV_CUE_POS_SLOTS];
 static Vec3f sCuePos[NAV_CUE_POS_SLOTS];
 static u8 sCuePosIndex = 0;
 
-// world position -> camera-space vector (x lateral, y up, z depth), matching
-// what the sound engine expects for pan and distance
-static f32 *nav_cue_alloc_pos(Vec3f worldPos) {
+// world position -> camera-space vector; +x must be the listener's right to
+// match the engine's pan convention (verified against mtxf_lookat)
+static void nav_cue_world_to_camera(Vec3f worldPos, f32 *out) {
     f32 dx = worldPos[0] - gLakituState.pos[0];
     f32 dy = worldPos[1] - gLakituState.pos[1];
     f32 dz = worldPos[2] - gLakituState.pos[2];
-    s16 forwardYaw = gLakituState.yaw + 0x8000;
+    s16 camYaw = gLakituState.yaw;
 
+    out[0] = dx * coss(camYaw) - dz * sins(camYaw);
+    out[1] = dy;
+    out[2] = dx * sins(camYaw) + dz * coss(camYaw);
+}
+
+static void nav_cue_track_slots(void) {
+    for (s32 i = 0; i < NAV_CUE_POS_SLOTS; i++) {
+        nav_cue_world_to_camera(sCueWorld[i], sCuePos[i]);
+    }
+}
+
+static f32 *nav_cue_alloc_pos(Vec3f worldPos) {
     f32 *slot = sCuePos[sCuePosIndex];
+    vec3f_copy(sCueWorld[sCuePosIndex], worldPos);
+    nav_cue_world_to_camera(worldPos, slot);
     sCuePosIndex = (sCuePosIndex + 1) % NAV_CUE_POS_SLOTS;
-
-    slot[0] = dx * coss(forwardYaw) - dz * sins(forwardYaw);
-    slot[1] = dy;
-    slot[2] = dx * sins(forwardYaw) + dz * coss(forwardYaw);
     return slot;
 }
 
@@ -111,6 +124,9 @@ void nav_cues_update(void) {
     if (!configPlusNavCues) { return; }
     if (gDjuiInMainMenu) { return; }
     if (sCurrPlayMode != PLAY_MODE_NORMAL) { return; }
+
+    // keep every playing cue's position live relative to the listener
+    nav_cue_track_slots();
 
     nav_cues_paintings();
     nav_cues_water();
