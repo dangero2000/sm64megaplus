@@ -179,6 +179,7 @@ extern bool         configPlusCueStars;
 extern bool         configPlusCueRedCoins;
 extern bool         configPlusCueYellowCoins;
 extern bool         configPlusCueWater;
+extern unsigned int configPlusCueVolumePct;
 extern bool         configNametags;
 extern bool         configModDevMode;
 extern unsigned int configBouncyLevelBounds;

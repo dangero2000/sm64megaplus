@@ -32,9 +32,16 @@ static void nav_cue_world_to_camera(Vec3f worldPos, f32 *out) {
     f32 dz = worldPos[2] - gLakituState.pos[2];
     s16 camYaw = gLakituState.yaw;
 
-    out[0] = dx * coss(camYaw) - dz * sins(camYaw);
-    out[1] = dy;
-    out[2] = dx * sins(camYaw) + dz * coss(camYaw);
+    // cue volume control: inflating the apparent distance quiets the sound
+    // without changing its direction (pan uses the x/distance ratio)
+    f32 quiet = 1.0f;
+    if (configPlusCueVolumePct >= 10 && configPlusCueVolumePct < 100) {
+        quiet = 100.0f / (f32)configPlusCueVolumePct;
+    }
+
+    out[0] = (dx * coss(camYaw) - dz * sins(camYaw)) * quiet;
+    out[1] = dy * quiet;
+    out[2] = (dx * sins(camYaw) + dz * coss(camYaw)) * quiet;
 }
 
 static void nav_cue_track_slots(void) {
@@ -66,13 +73,17 @@ struct NavCueType {
     f32 reach;       // audible radius in world units (~100 per meter)
     u16 interval;    // frames between pulses
     u16 phase;       // category stagger so cue types do not blur together
+    f32 freqScale;   // 1.0 normal pitch; 0.5 = one octave down
 };
 
 static struct NavCueType sNavCueTypes[] = {
-    { &configPlusCueDoors,       { bhvDoor, bhvDoorWarp, bhvStarDoor }, SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 0  },
-    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL },     SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20 },
-    { &configPlusCueRedCoins,    { bhvRedCoin, NULL, NULL },            SOUND_GENERAL_RED_COIN,      2500.0f, 60, 40 },
-    { &configPlusCueYellowCoins, { bhvYellowCoin, NULL, NULL },         SOUND_GENERAL_COIN,          1000.0f, 90, 10 },
+    // locked (star) doors share the door sound one octave lower, so
+    // locked vs unlocked is audible at a distance
+    { &configPlusCueDoors,       { bhvDoor, bhvDoorWarp, NULL },    SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 0,  1.0f },
+    { &configPlusCueDoors,       { bhvStarDoor, NULL, NULL },       SOUND_GENERAL_DOOR_TURN_KEY, 4000.0f, 60, 5,  0.5f },
+    { &configPlusCueStars,       { bhvStar, bhvSpawnedStar, NULL }, SOUND_GENERAL_SHORT_STAR,    6000.0f, 60, 20, 1.0f },
+    { &configPlusCueRedCoins,    { bhvRedCoin, NULL, NULL },        SOUND_GENERAL_RED_COIN,      2500.0f, 60, 40, 1.0f },
+    { &configPlusCueYellowCoins, { bhvYellowCoin, NULL, NULL },     SOUND_GENERAL_COIN,          1000.0f, 90, 10, 1.0f },
 };
 
 static void nav_cues_paintings(void) {
@@ -151,7 +162,11 @@ void nav_cues_update(void) {
             Vec3f worldPos = { o->oPosX, o->oPosY, o->oPosZ };
             if (nav_cue_dist_sq(worldPos) > type->reach * type->reach) { continue; }
 
-            play_sound(type->sound, nav_cue_alloc_pos(worldPos));
+            if (type->freqScale != 1.0f) {
+                play_sound_with_freq_scale(type->sound, nav_cue_alloc_pos(worldPos), type->freqScale);
+            } else {
+                play_sound(type->sound, nav_cue_alloc_pos(worldPos));
+            }
         }
     }
 }

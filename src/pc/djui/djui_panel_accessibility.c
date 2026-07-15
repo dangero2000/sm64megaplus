@@ -11,6 +11,7 @@ void djui_panel_accessibility_create(struct DjuiBase* caller) {
         djui_checkbox_create(body, "Blindness accessibility (speech)", &configBlindAccess, NULL);
 
         djui_checkbox_create(body, "Navigation cues", &configPlusNavCues, NULL);
+        djui_slider_create(body, "Cue volume", &configPlusCueVolumePct, 10, 100, NULL);
         djui_checkbox_create(body, "Door cues", &configPlusCueDoors, NULL);
         djui_checkbox_create(body, "Painting cues", &configPlusCuePaintings, NULL);
         djui_checkbox_create(body, "Star cues", &configPlusCueStars, NULL);
