@@ -15,6 +15,7 @@
 #include "pc/djui/djui.h"
 #include "pc/djui/djui_panel_pause.h"
 #include "pc/accessibility/narrate.h"
+#include "game/target_lock.h"
 
 static int keyboard_buttons_down;
 
@@ -43,10 +44,22 @@ bool keyboard_on_key_down(int scancode) {
         return FALSE;
     }
 
-    // speak HUD status on the accessibility bind
+    // accessibility binds
     for (int i = 0; i < MAX_BINDS; i++) {
         if (configKeySpeakHud[i] != VK_INVALID && configKeySpeakHud[i] == (unsigned int)scancode) {
             narrate_hud_status();
+            break;
+        }
+    }
+    for (int i = 0; i < MAX_BINDS; i++) {
+        if (configKeyTargetAnnounce[i] != VK_INVALID && configKeyTargetAnnounce[i] == (unsigned int)scancode) {
+            target_lock_announce();
+            break;
+        }
+    }
+    for (int i = 0; i < MAX_BINDS; i++) {
+        if (configKeyTargetObjective[i] != VK_INVALID && configKeyTargetObjective[i] == (unsigned int)scancode) {
+            target_lock_objective();
             break;
         }
     }

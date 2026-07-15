@@ -62,7 +62,7 @@ static f32 *nav_cue_alloc_pos(Vec3f worldPos) {
 // you could: suppress pulses whose path from Mario's ears is blocked by
 // geometry. Hits within arm's reach of the emitter (its own wall or frame)
 // do not count as blockage.
-static bool nav_cue_occluded(Vec3f worldPos) {
+bool nav_cue_occluded(Vec3f worldPos) {
     struct MarioState *m = &gMarioStates[0];
     Vec3f orig = { m->pos[0], m->pos[1] + 120.0f, m->pos[2] };
     Vec3f dir = { worldPos[0] - orig[0], worldPos[1] - orig[1], worldPos[2] - orig[2] };

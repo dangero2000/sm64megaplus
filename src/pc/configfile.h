@@ -100,6 +100,8 @@ extern unsigned int configKeyPrevPage[MAX_BINDS];
 extern unsigned int configKeyNextPage[MAX_BINDS];
 extern unsigned int configKeyDisconnect[MAX_BINDS];
 extern unsigned int configKeySpeakHud[MAX_BINDS];
+extern unsigned int configKeyTargetAnnounce[MAX_BINDS];
+extern unsigned int configKeyTargetObjective[MAX_BINDS];
 extern unsigned int configStickDeadzone;
 extern unsigned int configRumbleStrength;
 extern unsigned int configGamepadNumber;

@@ -13,6 +13,7 @@ enum PlusCameraMode {
     PLUS_CAM_NORTH_LOCK,     // third person at a fixed world yaw
     PLUS_CAM_FREE,           // coopdx free camera
     PLUS_CAM_ROMHACK,        // coopdx romhack camera
+    PLUS_CAM_TARGET_LOCK,    // accessibility target lock: forward walks toward the target
     PLUS_CAM_MODE_COUNT,
 };
 

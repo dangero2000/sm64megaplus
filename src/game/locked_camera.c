@@ -9,6 +9,7 @@
 #include "engine/math_util.h"
 #include "pc/configfile.h"
 #include "pc/accessibility/speech.h"
+#include "target_lock.h"
 
 // the world direction that pressing forward moves you toward, for the
 // world-locked modes; snapped in 90 degree steps by the camera keys
@@ -69,6 +70,17 @@ bool locked_camera_update(struct Camera *c) {
             c->yaw = c->nextYaw = yaw + 0x8000;
             break;
         }
+        case PLUS_CAM_TARGET_LOCK: {
+            target_lock_frame();
+            u8 hasTarget = FALSE;
+            s16 yaw = target_lock_camera_yaw(m, &hasTarget);
+            c->pos[0] = marioPos[0] - sins(yaw) * 900.0f;
+            c->pos[2] = marioPos[2] - coss(yaw) * 900.0f;
+            c->pos[1] = marioPos[1] + 400.0f;
+            vec3f_set(c->focus, marioPos[0], marioPos[1] + 150.0f, marioPos[2]);
+            c->yaw = c->nextYaw = yaw + 0x8000;
+            break;
+        }
         case PLUS_CAM_OVERHEAD:
         case PLUS_CAM_NORTH_LOCK: {
             locked_camera_handle_snap_keys();
@@ -124,6 +136,7 @@ static const char* locked_camera_mode_name(unsigned int mode) {
         case PLUS_CAM_NORTH_LOCK:   return "fixed angle camera";
         case PLUS_CAM_FREE:         return "free camera";
         case PLUS_CAM_ROMHACK:      return "romhack camera";
+        case PLUS_CAM_TARGET_LOCK:  return "target lock camera";
         default:                    return "camera";
     }
 }

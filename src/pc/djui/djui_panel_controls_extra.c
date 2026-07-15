@@ -23,7 +23,7 @@ static void djui_panel_controls_reset_binds_extra(struct DjuiBase* caller) {
 }
 
 void djui_panel_controls_extra_create(struct DjuiBase* caller) {
-    f32 bindBodyHeight = 28 * 13 + 1 * 11;
+    f32 bindBodyHeight = 28 * 15 + 1 * 13;
 
     struct DjuiThreePanel* panel = djui_panel_menu_create(DLANG(CONTROLS, CONTROLS), false);
     struct DjuiBase* body = djui_three_panel_get_body(panel);
@@ -47,6 +47,8 @@ void djui_panel_controls_extra_create(struct DjuiBase* caller) {
             djui_bind_create(&bindBody->base, DLANG(CONTROLS, NEXT),       configKeyNextPage);
             djui_bind_create(&bindBody->base, DLANG(CONTROLS, DISCONNECT), configKeyDisconnect);
             djui_bind_create(&bindBody->base, "Speak HUD", configKeySpeakHud);
+            djui_bind_create(&bindBody->base, "Announce target", configKeyTargetAnnounce);
+            djui_bind_create(&bindBody->base, "Lock objective", configKeyTargetObjective);
         }
         djui_button_create(body, DLANG(MENU, RESET_BINDS), DJUI_BUTTON_STYLE_NORMAL, djui_panel_controls_reset_binds_extra);
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
