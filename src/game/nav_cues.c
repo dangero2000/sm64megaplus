@@ -155,7 +155,9 @@ static void nav_cues_stairs(void) {
     }
 
     if (risingSteps >= 2 && totalRise > 40.0f) {
-        play_sound_with_freq_scale(SOUND_GENERAL_COIN, nav_cue_alloc_pos(probe), 0.7f);
+        // coin sample pitched down ~an octave: warms the bright metallic ding
+        // into a rounder, marimba-ish mallet tone (tunable by ear)
+        play_sound_with_freq_scale(SOUND_GENERAL_COIN, nav_cue_alloc_pos(probe), 0.55f);
     }
 }
 
